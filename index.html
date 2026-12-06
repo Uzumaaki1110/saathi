@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#EAECE8">
+  <meta name="description" content="Saathi, an everyday independence companion for Appa and a little peace of mind for family. An interactive, shared-state prototype.">
+  <title>Saathi | Independence, with a little company</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2314532D'/%3E%3Cpath d='M27 10H17a6 6 0 0 0 0 12h6a4 4 0 0 1 0 8H12' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root {
+      font-family: "Atkinson Hyperlegible", "Noto Sans Tamil", sans-serif;
+      color: #111827;
+      background: #EAECE8;
+      font-synthesis: none;
+      --ink: #111827;
+      --forest: #14532D;
+      --line: #E5E7EB;
+      --muted: #4B5563;
+      --paper: #F7F7F5;
+      --device-scale: 1;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-width: 300px; -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button, input, select { touch-action: manipulation; }
+    button { color: inherit; }
+    button:disabled { cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 4px solid #BA5B12;
+      outline-offset: 3px;
+    }
+    button:focus:not(:focus-visible), h1:focus, h2:focus { outline: none; }
+    h1, h2, h3, p { margin: 0; }
+    svg { display: block; flex-shrink: 0; }
+    .icon { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .svg-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .svg-library symbol:not(#i-saathi) > * { vector-effect: non-scaling-stroke; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    [hidden] { display: none !important; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; color: #173F2B; font-size: 35px; line-height: 1; font-weight: 700; letter-spacing: -1.7px; }
+    .brand-symbol { width: 36px; height: 39px; }
+    .brand-word { position: relative; }
+    .brand-word::after { content: ""; display: inline-block; margin-left: 2px; width: 6px; height: 6px; border-radius: 50%; background: #B56F42; }
+    .desktop-header { max-width: 1120px; margin: 0 auto; padding: 22px 32px 17px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .desktop-tagline { font-size: 15px; line-height: 1.35; color: #465247; text-align: right; }
+    .desktop-tagline strong { color: #263A2C; font-weight: 700; }
+    .demo-workspace { display: flex; flex-direction: column; align-items: center; padding: 0 20px 15px; }
+    .judge-controls { display: flex; align-items: stretch; justify-content: center; gap: 10px; margin: 0 0 13px; }
+    .view-switch { padding: 4px; display: flex; gap: 4px; background: #F8F9F6; border: 1px solid #CFD4CB; border-radius: 10px; }
+    .judge-button { border: 0; background: transparent; min-height: 43px; padding: 8px 17px; border-radius: 6px; display: flex; gap: 9px; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; line-height: 1.25; transition: background .16s, color .16s, transform .12s; }
+    .judge-button .icon { width: 19px; height: 19px; }
+    .judge-button[aria-pressed="true"] { background: #243C2D; color: white; box-shadow: 0 2px 3px #172c2017; }
+    .judge-button:not([aria-pressed="true"]):hover { background: #E6EBE2; }
+    .judge-button:active { transform: translateY(1px); }
+    .simulate-button { min-width: 244px; background: #FBFCF9; border: 1px solid #8E9F89; border-radius: 9px; color: #24422D; }
+    .simulate-button:hover { background: #DFE8D9 !important; }
+    .simulate-button.is-progress { background: #F8EED9; border-color: #A98B56; color: #503711; }
+    .device-caption { width: calc(390px * var(--device-scale)); display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 1.1px; color: #4D594D; margin-bottom: 8px; line-height: 1; }
+    .live-label { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 10px; letter-spacing: .5px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #3B6B43; display: inline-block; flex-shrink: 0; }
+    .device-wrap { position: relative; width: calc(390px * var(--device-scale)); height: calc(800px * var(--device-scale)); }
+    .device { position: absolute; top: 0; left: 0; width: 390px; height: 800px; padding: 8px; border: 2px solid #343733; border-radius: 44px; background: #171B18; box-shadow: 0 20px 38px -15px #26352D45, 0 4px 9px #23322720, inset 0 0 0 1px #090D09; transform: scale(var(--device-scale)); transform-origin: top left; }
+    .device::before { content: ""; position: absolute; right: -5px; top: 162px; width: 3px; height: 64px; background: #3D443E; border-radius: 0 3px 3px 0; box-shadow: 0 91px 0 -1px #3D443E; }
+    .device::after { content: ""; position: absolute; width: 42px; height: 3px; top: 3px; left: 172px; border-radius: 5px; background: #444942; }
+    .device-screen { position: relative; height: 100%; width: 100%; overflow: hidden; border-radius: 34px; background: #FFF; isolation: isolate; }
+    #app { height: 100%; width: 100%; }
+    .prototype-note { display: flex; align-items: center; gap: 5px; margin-top: 11px; color: #505B50; font-size: 11px; text-align: center; }
+    .prototype-note .icon { height: 13px; width: 13px; }
+    .view-enter { animation: view-in .2s ease-out both; }
+    @keyframes view-in { from { opacity: .4; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* The senior surface keeps every control large, literal, and tactile. */
+    .senior-app { height: 100%; display: flex; flex-direction: column; background: white; color: #111827; font-size: 22px; line-height: 1.25; }
+    .senior-app button { font-weight: 700; }
+    .senior-app .icon { width: 34px; height: 34px; }
+    .senior-status { flex: 0 0 130px; padding: 13px 12px 12px; display: grid; grid-template-columns: 1fr 184px; gap: 7px; align-items: center; background: white; }
+    .status-left { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+    .senior-wordmark { display: flex; align-items: center; gap: 5px; color: #14532D; font-size: 23px; line-height: 1; font-weight: 700; letter-spacing: -.7px; }
+    .senior-wordmark .icon { width: 23px; height: 23px; }
+    .senior-time { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -.8px; white-space: nowrap; }
+    .senior-date { font-size: 22px; font-weight: 700; white-space: nowrap; }
+    .status-right { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+    .voice-mode { display: flex; align-items: center; justify-content: center; gap: 7px; width: 184px; min-height: 72px; border: 2px solid #111827; border-bottom-width: 4px; border-radius: 16px; padding: 6px 8px; background: #F3F3ED; text-align: left; font-size: 22px; line-height: 1.05; }
+    .voice-mode .icon { width: 31px; height: 31px; }
+    .battery { display: flex; gap: 6px; align-items: center; font-size: 22px; line-height: 1; font-weight: 700; }
+    .battery .icon { width: 35px; height: 25px; }
+    .home-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr) 108px; gap: 12px; padding: 0 12px 12px; flex: 1; min-height: 0; }
+    .launcher-tile { min-width: 0; min-height: 72px; border: 2px solid #101C15; border-bottom: 6px solid #080E0B66; border-radius: 3px; color: white; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; padding: 10px 10px 8px; gap: 6px; transition: transform .08s, border-bottom-width .08s; }
+    .launcher-tile:active, .senior-action:active, .voice-mode:active, .contact-tile:active, .rocker-options button:active { transform: translateY(3px); border-bottom-width: 2px; }
+    .launcher-tile .tile-icon { height: 37px; width: 37px; margin-bottom: 1px; }
+    .tile-title { display: block; font-size: 26px; line-height: 1.02; font-weight: 700; letter-spacing: -.45px; }
+    .tile-description { display: block; font-size: 22px; line-height: 1.08; font-weight: 400; letter-spacing: -.3px; margin-top: auto; overflow-wrap: anywhere; }
+    .tile-med { background: #14532D; }
+    .tile-call { background: #1E3A8A; }
+    .tile-health { background: #115E59; }
+    .tile-privacy { background: #334155; }
+    /* Darker label planes preserve AAA contrast while retaining the specified red/green edges. */
+    .tile-sos { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 15px; background: #9F1717; border-top-color: #B91C1C; border-top-width: 5px; padding: 9px 15px; }
+    .tile-sos .tile-icon { width: 44px; height: 44px; margin: 0; }
+    .tile-sos .tile-title { font-size: 30px; line-height: 1; }
+    .tile-sos .tile-description { margin-top: 5px; font-size: 22px; line-height: 1.05; }
+    .voice-bar { flex: 0 0 78px; border: 2px solid #0F172A; border-bottom: 6px solid #050A13; background: #0F172A; color: white; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 8px 12px; border-radius: 0; }
+    .voice-bar .icon { width: 33px; height: 33px; }
+    .voice-bar-label { font-size: 24px; line-height: 1; white-space: nowrap; }
+    .voice-bar-language { font-size: 22px; line-height: 1; font-weight: 400; white-space: nowrap; }
+    .back-home { flex: 0 0 72px; display: flex; align-items: center; justify-content: center; gap: 13px; width: 100%; min-height: 72px; background: #0F172A; color: white; border: 0; border-bottom: 5px solid #050A13; padding: 15px 8px; font-size: 27px; line-height: 1; }
+    .senior-status.compact { flex-basis: 110px; padding-top: 8px; padding-bottom: 8px; border-bottom: 2px solid #D1D5DB; }
+    .compact .senior-wordmark { display: none; }
+    .compact .senior-time { font-size: 30px; }
+    .compact .status-left { gap: 1px; }
+    .compact .battery { margin-top: 3px; }
+    .senior-scroll { overflow-y: auto; overscroll-behavior: contain; flex: 1; min-height: 0; padding: 16px 12px 24px; scrollbar-width: thin; scrollbar-color: #6B7280 white; }
+    .senior-heading { font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -.6px; margin-bottom: 12px; }
+    .senior-intro { font-size: 22px; line-height: 1.35; margin-bottom: 18px; }
+    .senior-action { min-height: 76px; width: 100%; border: 2px solid #111827; border-bottom: 6px solid #00000047; border-radius: 3px; padding: 12px; font-size: 25px; font-weight: 700; line-height: 1.1; background: white; display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform .08s, border-bottom-width .08s; }
+    .senior-action + .senior-action { margin-top: 12px; }
+    .senior-action.positive { background: #0F602D; color: white; border-top: 5px solid #15803D; }
+    .senior-action.secondary { background: #475569; color: white; }
+    .senior-action.danger { background: #9F1717; color: white; border-top-color: #B91C1C; }
+    .senior-action.dark { background: #0F172A; color: white; }
+    .senior-action.left { justify-content: flex-start; text-align: left; }
+    .sensor-banner { display: flex; align-items: center; gap: 11px; padding: 10px 0; font-size: 22px; font-weight: 700; line-height: 1.15; }
+    .reminder-beacon { background: #FDE047; color: #111827; border: 3px solid #111827; padding: 8px; flex-shrink: 0; animation: reminder-pulse 2.4s step-end infinite; }
+    @keyframes reminder-pulse { 0%, 70%, 100% { outline: 0 solid #111827; } 75%, 90% { outline: 4px solid #111827; } }
+    .sensor-banner small { font: inherit; display: block; }
+    .caption-box { background: #111827; color: #FDE047; border: 3px solid #111827; padding: 15px; margin: 8px 0 12px; transition: border-color .2s; }
+    .caption-box p { font-size: 28px; line-height: 1.18; font-weight: 700; }
+    .caption-box .tamil { font-family: "Atkinson Hyperlegible", "Noto Sans Tamil", sans-serif; font-size: 22px; line-height: 1.55; margin-bottom: 11px; font-weight: 600; }
+    .caption-box.is-speaking { border-color: #FDE047; box-shadow: 0 0 0 3px #111827; }
+    .pill-tray { background: #ECEEEA; border: 2px solid #B4BBB1; display: flex; align-items: center; gap: 18px; padding: 19px 14px; margin: 14px 0; min-height: 143px; }
+    .tablet { width: 67px; height: 67px; border-radius: 50%; background: #FFF; box-shadow: 0 4px 0 #C4C8BF, 0 6px 8px #25332625, inset 0 0 0 2px #E7E8E2; position: relative; flex-shrink: 0; transform: rotate(-25deg); }
+    .tablet::after { content: ""; position: absolute; top: 32px; left: 10px; right: 10px; height: 3px; background: #D4D8CF; border-bottom: 1px solid white; }
+    .pill-name { font-size: 28px; font-weight: 700; line-height: 1.07; overflow-wrap: anywhere; }
+    .pill-details { margin-top: 8px; font-size: 22px; line-height: 1.2; }
+    .medicine-scroll { padding-top: 7px; padding-bottom: 16px; }
+    .medicine-scroll .pill-tray { margin: 7px 0 13px; min-height: 120px; padding: 12px 14px; }
+    .medicine-scroll .sensor-banner { padding: 5px 0; }
+    .medicine-scroll .reminder-beacon { padding: 6px; }
+    .medicine-scroll .caption-box { margin: 4px 0; }
+    .medicine-scroll .caption-box + .senior-action { margin-top: 12px; }
+    .medicine-actions { flex-shrink: 0; padding: 8px 12px 10px; border-top: 2px solid #111827; background: white; }
+    .medicine-actions .senior-action { font-size: 25px; min-height: 72px; padding: 10px; }
+    .demo-skip { min-height: 72px; width: 100%; background: #F3F3ED; border: 2px dashed #475569; color: #283548; font-size: 22px; line-height: 1.15; font-weight: 700; padding: 12px; margin-top: 18px; }
+    .medicine-list-heading { font-size: 25px; font-weight: 700; margin: 22px 0 12px; }
+    .senior-med-row { display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 10px; width: 100%; min-height: 92px; padding: 13px 10px; background: white; border: 0; border-top: 2px solid #B8C0B6; font-size: 22px; font-weight: 400 !important; }
+    .senior-med-row strong { display: block; font-size: 24px; line-height: 1.15; }
+    .senior-med-row .med-status { flex-shrink: 0; color: #14532D; }
+    .success-state { text-align: center; padding-top: 14px; }
+    .success-symbol { width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #14532D; color: white; margin: 0 auto 20px; }
+    .success-symbol .icon { width: 50px; height: 50px; }
+    .success-state h1 { font-size: 34px; line-height: 1.12; margin-bottom: 14px; }
+    .success-state > p { font-size: 27px; line-height: 1.3; margin-bottom: 24px; }
+    .success-state .taken-note { font-size: 22px; margin: 18px 0; padding: 16px 0; border-top: 2px solid #B8C0B6; border-bottom: 2px solid #B8C0B6; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .contact-tile { min-height: 222px; min-width: 0; padding: 15px 7px 12px; display: flex; align-items: center; flex-direction: column; gap: 9px; background: #F3EFE5; border: 2px solid #111827; border-bottom: 6px solid #00000047; border-radius: 3px; text-align: center; }
+    .portrait { width: 76px; height: 76px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+    .contact-name { font-size: 26px; line-height: 1.1; font-weight: 700; }
+    .contact-role { font-size: 22px; line-height: 1.12; font-weight: 400; }
+    .call-view { display: flex; flex-direction: column; align-items: center; min-height: 100%; text-align: center; padding: 15px 0 0; }
+    .call-view .portrait { width: 114px; height: 114px; margin-bottom: 19px; }
+    .call-view h1 { font-size: 31px; line-height: 1.15; margin-bottom: 10px; overflow-wrap: anywhere; }
+    .call-description { font-size: 22px; line-height: 1.3; }
+    .call-timer { font-size: 39px; font-variant-numeric: tabular-nums; margin: 15px 0; font-weight: 700; }
+    .call-view .senior-action { flex-shrink: 0; }
+    .call-view .end-call { margin-top: auto; min-height: 88px; }
+    .call-view .call-space { height: 25px; }
+    .health-reading { background: #F4F5EF; border: 2px solid #111827; border-bottom: 6px solid #AEB5A8; width: 100%; min-height: 168px; display: block; padding: 16px; text-align: left; margin-bottom: 14px; }
+    .reading-label { font-size: 23px; font-weight: 700; display: block; }
+    .reading-value { font-size: 46px; line-height: 1.15; font-weight: 700; display: block; margin: 4px 0; letter-spacing: -1px; }
+    .reading-value small { font-size: 24px; letter-spacing: 0; }
+    .reading-context { display: block; font-size: 22px; line-height: 1.25; font-weight: 400; }
+    .voice-entry { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 3px solid #111827; }
+    .voice-entry h2 { font-size: 27px; margin-bottom: 14px; }
+    .privacy-group { margin-bottom: 20px; border: 2px solid #111827; padding: 15px 12px 12px; background: #F3F3EE; }
+    .privacy-group h2 { font-size: 27px; margin-bottom: 13px; line-height: 1.15; }
+    .rocker-options { display: flex; gap: 6px; padding: 4px; border: 2px solid #111827; background: #C9CDC4; }
+    .rocker-options button { min-height: 82px; min-width: 0; flex: 1; border: 2px solid #111827; border-bottom: 6px solid #A0A79A; background: white; font-size: 22px; line-height: 1.05; padding: 7px 3px; color: #111827; }
+    .rocker-options button[aria-pressed="true"] { background: #193F2A; color: white; border-bottom-color: #0A2315; box-shadow: inset 0 3px 0 #456F4F; }
+    .privacy-current { font-size: 22px; margin-top: 12px; font-weight: 700; }
+    .privacy-footnote { padding: 16px 0; border-top: 2px solid #111827; font-size: 22px; line-height: 1.35; }
+    .sos-countdown { text-align: center; }
+    .countdown-disc { position: relative; width: 152px; height: 152px; display: grid; place-items: center; margin: 7px auto 20px; color: #9F1717; }
+    .countdown-disc svg { position: absolute; inset: 0; width: 152px; height: 152px; transform: rotate(-90deg); }
+    .countdown-disc strong { font-size: 74px; }
+    .sos-countdown h1 { font-size: 29px; line-height: 1.2; margin-bottom: 20px; }
+    .sos-countdown > p { font-size: 22px; margin: 16px 0; }
+    .sos-check { display: flex; align-items: center; gap: 11px; min-height: 76px; border-bottom: 2px solid #CED4C8; padding: 12px 0; font-size: 25px; line-height: 1.16; font-weight: 700; }
+    .sos-check .icon { color: #14532D; width: 36px; height: 36px; }
+    .sos-live-banner { display: flex; gap: 10px; align-items: center; padding: 15px; background: #9F1717; color: white; font-size: 28px; font-weight: 700; margin-bottom: 18px; }
+    .sound-bars { display: flex; align-items: center; justify-content: center; gap: 9px; height: 64px; margin: 0 0 10px; }
+    .sound-bars span { width: 11px; height: 25px; background: #193F2A; border-radius: 2px; animation: listen-bar 1.15s ease-in-out infinite alternate; }
+    .sound-bars span:nth-child(2), .sound-bars span:nth-child(6) { animation-delay: -.4s; height: 43px; }
+    .sound-bars span:nth-child(3), .sound-bars span:nth-child(5) { animation-delay: -.8s; height: 49px; }
+    .sound-bars span:nth-child(4) { animation-delay: -.2s; height: 60px; }
+    @keyframes listen-bar { from { transform: scaleY(.5); } to { transform: scaleY(1); } }
+    .voice-title { text-align: center; font-size: 32px; line-height: 1.1; margin-bottom: 9px; }
+    .voice-subtitle { text-align: center; font-size: 22px; margin-bottom: 18px; }
+    .voice-commands { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+    .voice-command { min-height: 84px; padding: 10px; text-align: left; justify-content: flex-start; font-size: 25px; background: #F3F3ED; }
+    .voice-command + .voice-command { margin: 0; }
+    .command-hint { display: block; font-size: 22px; font-weight: 400; margin-top: 4px; }
+
+    /* The family view is intentionally quiet; an alert has to earn its attention. */
+    .family-app { display: flex; flex-direction: column; height: 100%; background: var(--paper); font-size: 16px; line-height: 1.4; }
+    .family-system { display: flex; justify-content: space-between; align-items: center; height: 30px; flex-shrink: 0; padding: 9px 22px 0; font-size: 12px; line-height: 1; font-weight: 700; }
+    .system-indicators { display: flex; align-items: center; gap: 5px; }
+    .system-indicators .icon { width: 17px; height: 17px; }
+    .family-topbar { height: 65px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 8px 20px 11px; border-bottom: 1px solid #E2E5DE; }
+    .family-topbar .brand { font-size: 30px; gap: 6px; }
+    .family-topbar .brand-symbol { width: 29px; height: 32px; }
+    .family-alert-strip { width: 100%; flex-shrink: 0; border: 0; border-bottom: 1px solid #D9BBA6; background: #F5E6D8; color: #66381C; min-height: 48px; padding: 10px 17px; display: flex; align-items: center; gap: 9px; text-align: left; font-size: 14px; font-weight: 700; }
+    .family-alert-strip .icon { width: 22px; height: 22px; }
+    .family-alert-strip.sos-strip { background: #9F1717; color: white; border-color: #7E1111; }
+    .family-profile { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #414D42; }
+    .family-profile .portrait { width: 34px; height: 34px; }
+    .family-scroll { overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; padding: 20px 19px 28px; scrollbar-width: thin; scrollbar-color: #B9C3B4 transparent; }
+    .family-overline { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #566151; text-transform: uppercase; }
+    .family-heading { font-size: 33px; line-height: 1.08; letter-spacing: -.8px; font-weight: 700; margin: 7px 0 8px; }
+    .family-description { font-size: 15px; color: #4B5563; line-height: 1.45; }
+    .appa-profile { display: flex; align-items: center; gap: 11px; margin: 20px 0 18px; }
+    .appa-profile .portrait { width: 50px; height: 50px; }
+    .appa-profile-name { font-size: 18px; font-weight: 700; }
+    .appa-profile-detail { font-size: 13px; color: #4B5563; margin-top: 1px; }
+    .connected-label { display: flex; gap: 5px; align-items: center; margin-left: auto; font-size: 12px; color: #285338; }
+    .family-card { background: #FFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .calm-summary { background: #EDF2E9; border-color: #D7E1CF; }
+    .summary-heading { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 18px; }
+    .summary-mark { width: 32px; height: 32px; border: 2px solid #285438; border-radius: 50%; color: #285438; display: grid; place-items: center; margin-top: 2px; flex-shrink: 0; }
+    .summary-mark .icon { width: 21px; height: 21px; }
+    .summary-heading h2 { font-size: 25px; line-height: 1.12; font-weight: 700; color: #22432D; letter-spacing: -.35px; }
+    .summary-line { display: flex; align-items: center; gap: 9px; color: #234930; font-size: 15px; margin: 10px 0; }
+    .summary-line .icon { width: 20px; height: 20px; }
+    .summary-line strong { font-weight: 700; }
+    .summary-snapshot { font-size: 12px; line-height: 1.4; color: #3C5138; margin: -4px 0 12px 29px; }
+    .family-button { width: 100%; min-height: 48px; padding: 10px 13px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.2; border: 1px solid #214A31; background: #264D34; color: white; border-radius: 7px; transition: background .15s, transform .1s; }
+    .family-button:hover { background: #193C26; }
+    .family-button:active { transform: translateY(2px); }
+    .family-button .icon { width: 21px; height: 21px; }
+    .family-button.outline { background: transparent; color: #23452E; border-color: #9BAE94; }
+    .family-button.outline:hover { background: #E8EEE4; }
+    .family-button.danger { background: #9F1717; border-color: #9F1717; }
+    .family-button.light { background: white; color: #111827; border-color: #D1D5DB; }
+    .family-button + .family-button { margin-top: 9px; }
+    .calm-summary .family-button { margin-top: 17px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 13px; }
+    .section-heading h2 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+    .section-heading > span { font-size: 13px; color: #4B5563; }
+    .privacy-box { border-top: 1px solid #D9DED4; border-bottom: 1px solid #D9DED4; padding: 17px 0 16px; margin: 18px 0 20px; }
+    .privacy-box-heading { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; margin-bottom: 11px; }
+    .privacy-box-heading .icon { width: 22px; height: 22px; color: #36523D; }
+    .privacy-detail { font-size: 13px; line-height: 1.5; color: #4B5563; margin: 7px 0; }
+    .privacy-detail strong { color: #273B2C; }
+    .privacy-signature { font-size: 12px; color: #4B5563; margin-top: 9px; }
+    .privacy-notice { padding: 10px 11px; background: #EFEADA; border-left: 3px solid #8C6934; margin-top: 12px; font-size: 13px; line-height: 1.4; color: #4D3A1B; }
+    .timeline { list-style: none; padding: 0; margin: 0; }
+    .timeline li { padding: 0 0 20px 22px; margin-left: 4px; position: relative; border-left: 1px solid #CDD6C7; }
+    .timeline li:last-child { border-left-color: transparent; padding-bottom: 2px; }
+    .timeline li::before { content: ""; width: 9px; height: 9px; border: 2px solid #F7F7F5; background: #6A8166; position: absolute; left: -5px; top: 6px; border-radius: 50%; }
+    .timeline-time { font-size: 12px; color: #4B5563; line-height: 1.3; }
+    .timeline-title { font-size: 15px; font-weight: 700; margin: 3px 0 1px; line-height: 1.3; }
+    .timeline-detail { font-size: 13px; color: #4B5563; line-height: 1.4; }
+    .text-button { border: 0; background: transparent; padding: 10px 0; min-height: 44px; font-size: 14px; font-weight: 700; color: #285236; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+    .family-tabs { height: 77px; flex-shrink: 0; padding: 7px 10px 13px; border-top: 1px solid #DDE2D7; display: grid; grid-template-columns: repeat(3,1fr); background: #FCFCF9; position: relative; }
+    .family-tabs::after { content: ""; position: absolute; bottom: 4px; left: calc(50% - 49px); width: 98px; height: 4px; background: #18231B; border-radius: 5px; }
+    .family-tab { display: flex; flex-direction: column; gap: 3px; align-items: center; justify-content: center; border: 0; background: transparent; border-radius: 6px; font-size: 13px; color: #4B5563; min-height: 50px; }
+    .family-tab .icon { width: 24px; height: 24px; }
+    .family-tab[aria-current="page"] { color: #1F4B2D; font-weight: 700; background: #E8EFE2; }
+    .alert-card { background: #FFF8F4; border-color: #E8C6BB; }
+    .alert-eyebrow { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .8px; color: #8A261B; text-transform: uppercase; margin-bottom: 11px; }
+    .alert-eyebrow .icon { width: 21px; height: 21px; }
+    .alert-card h2 { font-size: 25px; line-height: 1.14; font-weight: 700; margin-bottom: 12px; letter-spacing: -.3px; }
+    .whatsapp-preview { background: #ECF0E7; border-left: 3px solid #47724B; padding: 12px; margin: 14px 0 16px; }
+    .whatsapp-heading { display: flex; align-items: center; gap: 6px; color: #2D5337; font-size: 11px; font-weight: 700; letter-spacing: .4px; margin-bottom: 7px; }
+    .whatsapp-heading .icon { width: 19px; height: 19px; }
+    .whatsapp-preview p { font-size: 15px; line-height: 1.5; color: #233126; }
+    .alert-note { font-size: 13px; color: #5C4239; line-height: 1.45; margin-bottom: 15px; }
+    .sos-family { border-color: #B43C32; background: #FFF5F3; border-top: 5px solid #A3211B; }
+    .sos-family h2 { color: #801911; }
+    .emergency-location { padding: 12px 0; border-top: 1px solid #E5C9C1; display: flex; align-items: flex-start; gap: 9px; font-size: 14px; margin-bottom: 10px; }
+    .emergency-location .icon { width: 23px; height: 23px; color: #8D2C21; }
+    .refill-heading { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .refill-heading .icon { color: #31543A; }
+    .refill-heading h2 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+    .refill-copy { font-size: 14px; color: #4B5563; margin-bottom: 15px; line-height: 1.5; }
+    .family-reading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 18px 0; border-bottom: 1px solid #E5E7EB; }
+    .family-readings { border-top: 1px solid #D7DED0; border-bottom: 1px solid #D7DED0; padding: 19px 0; margin: 21px 0; }
+    .family-reading:last-child { border: 0; padding-bottom: 0; }
+    .family-reading:first-child { padding-top: 0; }
+    .family-reading-label { font-size: 14px; color: #4B5563; margin-bottom: 5px; }
+    .family-reading-value { font-size: 33px; font-weight: 700; line-height: 1.1; letter-spacing: -.7px; }
+    .family-reading-value small { font-size: 14px; font-weight: 400; letter-spacing: 0; }
+    .family-reading-context { font-size: 12px; color: #4B5563; margin-top: 6px; }
+    .reading-tag { font-size: 11px; padding: 5px 7px; font-weight: 700; color: #4D5029; background: #EEEFD9; border-radius: 4px; margin-top: 2px; }
+    .trend { margin: 24px 0 22px; }
+    .trend-title { font-size: 17px; font-weight: 700; }
+    .trend-subtitle { font-size: 12px; color: #4B5563; margin-top: 3px; }
+    .trend-bars { height: 129px; display: flex; align-items: flex-end; gap: 15px; padding: 9px 6px 0; border-bottom: 1px solid #CCD5C5; margin-top: 8px; }
+    .trend-column { flex: 1; height: 100%; display: flex; align-items: center; justify-content: flex-end; flex-direction: column; min-width: 0; }
+    .trend-value { font-size: 11px; color: #3E4E3C; margin-bottom: 4px; }
+    .trend-bar { width: 100%; max-width: 25px; background: #BBCBB1; border-radius: 3px 3px 0 0; }
+    .trend-column:last-child .trend-bar { background: #385D3E; }
+    .trend-dates { display: flex; gap: 15px; padding: 5px 6px 0; font-size: 11px; color: #4B5563; }
+    .trend-dates span { flex: 1; text-align: center; }
+    .family-log-row { display: flex; gap: 11px; align-items: center; padding: 13px 0; border-top: 1px solid #E1E5DC; }
+    .family-log-row .icon { width: 23px; height: 23px; color: #406047; }
+    .family-log-title { font-size: 15px; font-weight: 700; }
+    .family-log-meta { font-size: 12px; color: #4B5563; }
+    .health-disclaimer { font-size: 12px; line-height: 1.45; color: #4B5563; margin: 14px 0; }
+    .private-state { padding: 28px 9px; text-align: center; }
+    .private-state > .icon { width: 49px; height: 49px; color: #38543B; margin: 0 auto 17px; }
+    .private-state h2 { font-size: 25px; line-height: 1.15; margin-bottom: 12px; }
+    .private-state p { font-size: 15px; line-height: 1.5; color: #4B5563; }
+    .setup-section { margin-top: 23px; }
+    .setup-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 11px; border-bottom: 1px solid #D7DED0; }
+    .setup-section-head h2 { font-size: 20px; font-weight: 700; }
+    .add-medicine { display: flex; align-items: center; gap: 4px; min-height: 44px; background: transparent; border: 0; color: #285235; font-size: 14px; font-weight: 700; padding: 7px 0 7px 7px; }
+    .add-medicine .icon { width: 19px; height: 19px; }
+    .schedule-row { display: flex; align-items: center; gap: 10px; padding: 15px 0; border-bottom: 1px solid #E2E6DD; }
+    .schedule-pill { height: 35px; width: 35px; display: grid; place-items: center; border-radius: 6px; background: #E8EEE0; color: #36523A; }
+    .schedule-pill .icon { height: 23px; width: 23px; }
+    .schedule-name { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .schedule-row > div { min-width: 0; overflow-wrap: anywhere; }
+    .schedule-directions { font-size: 12px; color: #4B5563; margin-top: 3px; }
+    .schedule-time { font-size: 13px; font-weight: 700; margin-left: auto; white-space: nowrap; }
+    .settings-row { padding: 15px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #E2E6DD; }
+    .setting-label { font-size: 15px; font-weight: 700; }
+    .setting-detail { font-size: 12px; color: #4B5563; margin-top: 3px; }
+    .settings-row select, .setting-toggle { max-width: 154px; min-height: 44px; border: 1px solid #A8B6A1; background: #FFF; color: #23462E; border-radius: 6px; padding: 7px 9px; font-size: 13px; font-weight: 700; }
+    .setup-footnote { margin-top: 20px; display: flex; align-items: flex-start; gap: 9px; font-size: 13px; color: #4B5563; line-height: 1.45; }
+    .setup-footnote .icon { width: 23px; height: 23px; color: #34553C; }
+    .modal-scrim { position: absolute; inset: 0; background: #15231970; z-index: 15; display: flex; align-items: center; justify-content: center; padding: 17px; animation: modal-in .16s ease-out; }
+    @keyframes modal-in { from { opacity: 0; } to { opacity: 1; } }
+    .modal { width: 100%; max-height: 100%; overflow-y: auto; background: #FCFCF8; border: 1px solid #D7DDD1; border-radius: 14px; padding: 21px; color: #111827; box-shadow: 0 12px 25px #10211730; }
+    .modal-header { display: flex; align-items: flex-start; gap: 10px; justify-content: space-between; margin-bottom: 18px; }
+    .modal-header h2 { font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -.4px; }
+    .modal-close { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; margin: -8px -8px 0 0; border: 0; background: #ECEFE6; border-radius: 50%; }
+    .modal-close .icon { width: 22px; height: 22px; }
+    .form-field { margin-bottom: 15px; }
+    .form-field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .form-field input, .form-field select { display: block; width: 100%; min-height: 49px; padding: 11px; border: 1px solid #A9B3A1; border-radius: 6px; background: white; color: #111827; font-size: 16px; }
+    .form-note { font-size: 13px; color: #4B5563; line-height: 1.45; margin: 0 0 17px; }
+    .form-error { padding: 10px; background: #FBE4DE; color: #7D2117; font-size: 14px; margin-bottom: 12px; border-radius: 4px; }
+    .doctor-sheet { font-size: 13px; line-height: 1.45; }
+    .doctor-sheet .sheet-brand { color: #254A31; font-size: 22px; font-weight: 700; margin-bottom: 9px; }
+    .doctor-sheet h3 { font-size: 16px; font-weight: 700; border-bottom: 1px solid #CCD5C5; padding-bottom: 6px; margin: 18px 0 8px; }
+    .doctor-sheet .sheet-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; }
+    .doctor-sheet .sheet-meta { color: #4B5563; }
+    .doctor-sheet .sheet-note { font-size: 11px; color: #4B5563; margin: 16px 0; }
+    .senior-modal .modal { border: 3px solid #111827; border-radius: 3px; padding: 19px; }
+    .senior-modal h2 { font-size: 30px; margin-bottom: 15px; }
+    .senior-modal p { font-size: 25px; line-height: 1.3; margin-bottom: 22px; }
+    .family-call { min-height: 460px; }
+    .family-call h1 { font-size: 28px; }
+    .family-call .call-description { font-size: 15px; }
+    .family-call .call-timer { font-size: 36px; }
+    .phone-toast { position: absolute; z-index: 30; bottom: 90px; left: 12px; right: 12px; padding: 14px 15px; color: white; background: #172E20; border: 2px solid #FFF; border-radius: 6px; box-shadow: 0 4px 12px #11182722; font-size: 15px; line-height: 1.35; animation: toast-in .2s ease-out; pointer-events: none; }
+    .device-screen[data-role="senior"] .phone-toast { font-size: 22px; border-radius: 3px; bottom: 14px; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    #print-root { display: none; }
+    /* Saathi Band + the shared confirm-then-escalate states */
+    .status-meta { display: flex; align-items: center; gap: 7px; }
+    .band-status { display: inline-flex; align-items: center; gap: 4px; padding: 5px 7px; border: 2px solid #14532D; background: #EAF3EA; color: #14532D; font-size: 13px; font-weight: 700; line-height: 1; border-radius: 4px; }
+    .band-status .icon { width: 21px; height: 21px; }
+    .band-status.is-off { border-color: #7F1D1D; background: #FBE9E7; color: #7F1D1D; }
+    .band-note { display: flex; align-items: center; gap: 9px; font-size: 22px; line-height: 1.2; padding: 4px 0 2px; }
+    .band-note .icon { width: 27px; height: 27px; }
+    .monogram text { font-weight: 700; }
+    .band-reading { background: #EEF3EE; border: 2px solid #111827; border-bottom: 6px solid #AEB5A8; padding: 15px 16px; margin-bottom: 14px; min-height: 140px; }
+    .band-reading .reading-label { display: flex; align-items: center; gap: 9px; }
+    .band-reading .reading-label .icon { width: 27px; height: 27px; }
+    .band-est { display: block; font-size: 22px; line-height: 1.25; margin-top: 8px; }
+    .vitals-prompt .countdown-disc { color: #9A3412; margin-bottom: 12px; }
+    .vitals-count-label { font-size: 25px; line-height: 1.2; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .vitals-reading-row { display: flex; gap: 12px; border-top: 2px solid #111827; border-bottom: 2px solid #111827; padding: 13px 0; margin: 14px 0; }
+    .vitals-reading-row > div { flex: 1; min-width: 0; }
+    .vitals-reading-row p { margin: 0; }
+    .vitals-reading-label { font-size: 22px; line-height: 1.1; }
+    .vitals-reading-value { font-size: 30px; line-height: 1.15; font-weight: 700; }
+    .vitals-alert-card { border-top: 5px solid #C2410C; }
+    .vitals-alert-card .alert-eyebrow { color: #9A3412; }
+    .family-band-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #3C5138; margin-top: 12px; }
+    .family-band-line .icon { width: 21px; height: 21px; }
+    @media (min-width: 900px) { .desktop-header { padding-top: 19px; padding-bottom: 16px; } }
+    @media (max-width: 850px) {
+      .desktop-header { padding: 17px 18px; }
+      .desktop-header .brand { font-size: 30px; }
+      .desktop-header .brand-symbol { width: 30px; height: 33px; }
+      .desktop-tagline { font-size: 12px; }
+      .demo-workspace { padding: 0 12px 16px; }
+      .judge-controls { width: 100%; max-width: 430px; flex-direction: column; gap: 7px; margin-bottom: 13px; }
+      .view-switch { width: 100%; }
+      .view-switch .judge-button { flex: 1; padding: 7px 6px; font-size: 13px; gap: 5px; }
+      .view-switch .judge-button .icon { width: 17px; height: 17px; }
+      .simulate-button { min-height: 43px; font-size: 14px; }
+      .prototype-note { max-width: 340px; font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    @media print {
+      @page { size: A4; margin: 18mm; }
+      body { background: white; }
+      body > :not(#print-root) { display: none !important; }
+      #print-root { display: block !important; color: #111827; font-family: "Atkinson Hyperlegible", sans-serif; }
+      #print-root .doctor-sheet { font-size: 13pt; }
+      #print-root .sheet-brand { font-size: 28pt; }
+      #print-root h2 { font-size: 22pt; margin-bottom: 15pt; }
+      #print-root h3 { break-after: avoid; }
+      #print-root .sheet-row { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-saathi" viewBox="0 0 36 40"><circle cx="12" cy="10" r="4" fill="currentColor" stroke="none"/><circle cx="26" cy="15" r="3.5" fill="#B8754D" stroke="none"/><path d="M4 32V24c0-5 3-8 8-8s8 3 8 8v12M20 36v-8c0-5 2-7 6-7s6 3 6 7v4M11 26l7 7 9-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-pill" viewBox="0 0 32 32"><path d="M11 5a8 8 0 0 1 11 11L12 26A8 8 0 0 1 1 15Z" transform="translate(4 0)"/><path d="m11 12 10 10M18 8l3-3"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 32 32"><path d="m6 4 6-1 3 8-4 3c2 4 4 6 8 8l3-4 7 3-1 6c-1 3-5 3-8 2C11 26 4 19 2 11 1 7 3 5 6 4Z"/></symbol>
+      <symbol id="i-health" viewBox="0 0 32 32"><path d="M28 15c5-10-7-17-12-9C10-2-2 5 3 15c3 6 13 13 13 13s7-5 11-10M2 16h8l3-6 5 13 4-7h8"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 32 32"><path d="M16 2 29 7v9c0 7-8 12-13 15C11 28 3 23 3 16V7Z"/><path d="M8 16s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z"/><circle cx="16" cy="16" r="2.5"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 32 32"><path d="M13 4c1-2 5-2 6 0l12 22c1 2 0 4-3 4H4c-3 0-4-2-3-4Z"/><path d="M16 11v8M16 24v1"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 32 32"><rect x="11" y="2" width="10" height="19" rx="5"/><path d="M6 15v2a10 10 0 0 0 20 0v-2M16 27v4M10 31h12"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 32 32"><path d="M3 11h6l8-7v24l-8-7H3ZM22 10c4 3 4 9 0 12M26 5c8 6 8 16 0 22"/></symbol>
+      <symbol id="i-battery" viewBox="0 0 32 24"><rect x="2" y="4" width="25" height="16" rx="2"/><path d="M30 9v6"/><path d="M6 8h15v8H6Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-back" viewBox="0 0 32 32"><path d="m14 6-10 10 10 10M5 16h24"/></symbol>
+      <symbol id="i-play" viewBox="0 0 32 32"><path d="m10 5 18 11-18 11Z" fill="currentColor"/></symbol>
+      <symbol id="i-check" viewBox="0 0 32 32"><path d="m5 16 7 8L28 7"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M16 8v9l6 3"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 32 32"><path d="m18 6 10 10-10 10M27 16H3"/></symbol>
+      <symbol id="i-home" viewBox="0 0 32 32"><path d="M2 14 16 3l14 11M6 12v17h8v-9h5v9h7V12"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 32 32"><path d="M3 8h7m8 0h11M3 24h15m8 0h3"/><circle cx="14" cy="8" r="4"/><circle cx="22" cy="24" r="4"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 32 32"><path d="M29 15a13 13 0 0 1-19 12l-8 3 3-8A13 13 0 1 1 29 15Z"/><path d="m11 9-2 3c1 5 4 8 9 10l4-3-4-3-2 2c-2-1-3-2-4-4l2-2Z"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 32 32"><path d="M27 13c0 8-11 17-11 17S5 21 5 13a11 11 0 1 1 22 0Z"/><circle cx="16" cy="13" r="4"/></symbol>
+      <symbol id="i-add" viewBox="0 0 32 32"><path d="M16 4v24M4 16h24"/></symbol>
+      <symbol id="i-print" viewBox="0 0 32 32"><path d="M9 10V3h14v7M8 25H3V11h26v14h-5M9 20h14v10H9Z"/><path d="M23 15h2"/></symbol>
+      <symbol id="i-close" viewBox="0 0 32 32"><path d="m7 7 18 18M25 7 7 25"/></symbol>
+      <symbol id="i-vibrate" viewBox="0 0 32 32"><rect x="10" y="3" width="12" height="26" rx="2"/><path d="M15 25h2M5 8l-3 5 3 5-3 5M27 8l3 5-3 5 3 5"/></symbol>
+      <symbol id="i-person" viewBox="0 0 32 32"><circle cx="16" cy="10" r="6"/><path d="M4 30v-4c0-6 5-9 12-9s12 3 12 9v4"/></symbol>
+      <symbol id="i-signal" viewBox="0 0 32 32"><path d="M5 26v-4M12 26V16M19 26V10M26 26V4"/></symbol>
+      <symbol id="i-drop" viewBox="0 0 32 32"><path d="M16 2S5 15 5 21a11 11 0 0 0 22 0C27 15 16 2 16 2Z"/><path d="M11 22c0 3 2 5 5 5"/></symbol>
+      <symbol id="i-band" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="4.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2.5V5.5M12 18.5v3"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="desktop-header">
+    <div class="brand" aria-label="Saathi"><svg class="brand-symbol" aria-hidden="true"><use href="#i-saathi"/></svg><span class="brand-word">saathi</span></div>
+    <p class="desktop-tagline"><strong>A little support. A lot of independence.</strong><br>For Appa, and everyone who loves him.</p>
+  </header>
+
+  <main class="demo-workspace">
+    <div class="judge-controls" aria-label="Prototype demo controls">
+      <div class="view-switch" role="group" aria-label="Choose a phone view">
+        <button class="judge-button" id="senior-control" data-action="switch-role" data-value="senior" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg><span>Senior Phone: Raghavan (72)</span></button>
+        <button class="judge-button" id="family-control" data-action="switch-role" data-value="family" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>Family App: Priya (Bangalore)</span></button>
+      </div>
+      <button class="judge-button simulate-button" id="simulate-control" data-action="advance-demo"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span id="simulate-label">Simulate 9 PM missed dose</span></button>
+      <button class="judge-button simulate-button" id="vitals-control" data-action="advance-vitals"><svg class="icon" aria-hidden="true"><use href="#i-health"/></svg><span id="vitals-label">Simulate vitals spike</span></button>
+    </div>
+
+    <div class="device-caption"><span id="device-owner">RAGHAVAN'S PHONE / CHENNAI</span><span class="live-label"><span class="live-dot"></span>LIVE &amp; CONNECTED</span></div>
+    <div class="device-wrap" id="device-wrap">
+      <div class="device">
+        <div class="device-screen" id="device-screen" data-role="senior">
+          <div id="app"></div>
+          <div class="phone-toast" id="toast" role="status" hidden></div>
+        </div>
+      </div>
+    </div>
+    <p class="prototype-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>This is a working prototype. Calls, payments, band vibration and emergency escalation are simulated.<br>It is not a medical device and does not contact real emergency services. State resets on reload.</p>
+  </main>
+  <div class="sr-only" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="print-root"></div>
+  <noscript><p style="padding:24px;text-align:center;font-size:22px">Please enable JavaScript to use the Saathi prototype.</p></noscript>
+
+  <script>
+    'use strict';
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const icon = (name, extra = '') => `<svg class="icon ${extra}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const esc = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&#38;', '<': '&#60;', '>': '&#62;', '"': '&#34;', "'": '&#39;' }[char]));
+    const app = $('#app');
+    const contacts = {
+      Priya: { role: 'Daughter', place: 'Bangalore', bg: '#DCE7DE', fg: '#24472E', initials: 'PR' },
+      Karthik: { role: 'Son', place: 'Mumbai', bg: '#DCE4EF', fg: '#1E3A5F', initials: 'KA' },
+      Suresh: { role: 'Neighbour', place: 'Flat 3B', bg: '#EFE4C9', fg: '#5A4519', initials: 'SU' },
+      'Dr. Ramesh': { role: 'Family Doctor', place: '', bg: '#DDE7E3', fg: '#2C4A42', initials: 'DR' },
+      Raghavan: { role: 'Appa', place: 'Chennai', bg: '#EEDFC8', fg: '#5B3D1E', initials: 'RA' }
+    };
+
+    // Illustrated monogram avatars: coloured circles with initials, no photo dependencies.
+    function portrait(name, extra = '') {
+      const p = contacts[name] || contacts.Raghavan;
+      return `<svg class="portrait monogram ${extra}" viewBox="0 0 80 80" role="img" aria-label="${esc(name)}">
+        <circle cx="40" cy="40" r="40" fill="${p.bg}"/>
+        <circle cx="40" cy="40" r="37" fill="none" stroke="${p.fg}" stroke-opacity=".35" stroke-width="2"/>
+        <text x="40" y="40" text-anchor="middle" dominant-baseline="central" font-size="30" fill="${p.fg}">${p.initials}</text>
+      </svg>`;
+    }
+
+    // Tune these during rehearsal: the vitals confirm window is deliberately shorter than the medicine one.
+    const VITALS_CONFIRM_SECONDS = 100;
+    const VITALS_RECHECK_SECONDS = 30;
+
+    // Every screen reads from this one state. Privacy is enforced when selecting family data.
+    const state = {
+      role: 'senior', seniorScreen: 'home', familyTab: 'today', modal: null,
+      time: '9:00 PM', demoPhase: 'idle', snoozed: false, snoozeUntil: '9:30 PM', medicineTouched: false,
+      selectedMedicineId: 'night', doseAlert: false, alertChecked: false,
+      privacy: { medicine: 'missed', health: true, location: 'sos' },
+      accessibility: { speed: .75, bilingual: true, vibration: true },
+      privacyNotice: '', healthEntry: false, healthReply: '', healthReplyTamil: '', voiceResponse: '', voiceTamil: '', voiceHeard: '', listening: false,
+      health: { bp: { sys: 134, dia: 86, time: '9:00 AM' }, sugar: { value: 148, time: '1:30 PM', context: 'After lunch' } },
+      healthLogs: [
+        { type: 'sugar', value: 148, time: '1:30 PM', source: 'After lunch' },
+        { type: 'bp', sys: 134, dia: 86, time: '9:00 AM', source: 'Bluetooth / Voice' }
+      ],
+      // Saathi Band: a screenless wristband. It senses patterns, it does not diagnose.
+      vitals: { heartRate: 78, spo2: 97, lastPattern: 'normal', confirmPending: false, confirmDeadlineSec: 0, lastConfirmedOk: null, bandConnected: true },
+      vitalsEscalation: { stage: 'none', window: VITALS_CONFIRM_SECONDS, recheck: false, spikeAt: '' },
+      medicineEscalation: { stage: 'none' },
+      vitalsLogs: [
+        { hr: 81, spo2: 98, time: '1:00 PM', note: 'Resting' },
+        { hr: 78, spo2: 97, time: '9:00 AM', note: 'Resting' }
+      ],
+      medicines: [
+        { id: 'morning-1', name: 'Metformin', strength: '500mg', time: '08:00', instructions: 'After breakfast', pill: '1 white tablet', taken: true, takenAt: '8:00 AM' },
+        { id: 'morning-2', name: 'Vitamin D3', strength: '1000 IU', time: '08:00', instructions: 'After breakfast', pill: '1 tablet', taken: true, takenAt: '8:00 AM' },
+        { id: 'morning-3', name: 'Aspirin', strength: '75mg', time: '09:00', instructions: 'After breakfast', pill: '1 tablet', taken: true, takenAt: '9:00 AM' },
+        { id: 'afternoon', name: 'Metformin', strength: '500mg', time: '13:00', instructions: 'After lunch', pill: '1 white tablet', taken: true, takenAt: '1:00 PM' },
+        { id: 'night', name: 'Amlodipine', strength: '5mg', time: '21:00', instructions: 'After dinner', pill: '1 white tablet', taken: false, takenAt: '' }
+      ],
+      activities: [
+        { id: 2, type: 'call', title: 'A little catch-up with Priya', detail: 'Called from Appa\'s phone', time: '1:00 PM' },
+        { id: 1, type: 'health', title: 'BP logged: 134 / 86', detail: 'Bluetooth / Voice', time: '9:00 AM' }
+      ],
+      showAllActivity: false, actionCount: 0,
+      sos: { countdown: 0, active: false, startedAt: '' },
+      call: null, refill: null
+    };
+
+    let countdownTimer = null;
+    let reminderTimer = null;
+    let vitalsTimer = null;
+    let callTimer = null;
+    let toastTimer = null;
+    let speechTimer = null;
+    let speechToken = 0;
+    let recognition = null;
+    let renderKey = '';
+    let modalReturnAction = '';
+
+    const nightMedicine = () => state.medicines.find(m => m.id === 'night');
+    const selectedMedicine = () => state.medicines.find(m => m.id === state.selectedMedicineId) || nightMedicine();
+    const nextMedicine = () => state.medicines.filter(m => !m.taken).sort((a,b) => a.time.localeCompare(b.time))[0];
+    const takenCount = () => state.medicines.filter(m => m.taken).length;
+    const bpLabel = () => state.health.bp.sys >= 140 || state.health.bp.dia >= 90 ? 'Above usual' : 'Normal-high';
+    const canSeeHealth = () => state.privacy.health || state.sos.active;
+    const hasDoseAlert = () => state.doseAlert && state.privacy.medicine !== 'off' && !nightMedicine().taken;
+    const timeLabel = value => {
+      const [hours, minutes] = value.split(':').map(Number);
+      return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours >= 12 ? 'PM' : 'AM'}`;
+    };
+    const thirtyMinutesAfter = value => {
+      const [, hour, minute, period] = value.match(/(\d{1,2}):(\d{2}) (AM|PM)/);
+      const total = ((Number(hour) % 12 + (period === 'PM' ? 12 : 0)) * 60 + Number(minute) + 30) % 1440;
+      return timeLabel(`${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`);
+    };
+
+    function announce(message) { $('#announcer').textContent = ''; setTimeout(() => { $('#announcer').textContent = message; }, 30); }
+    function toast(message, duration = 3800) {
+      clearTimeout(toastTimer);
+      const el = $('#toast');
+      el.textContent = message;
+      el.hidden = false;
+      toastTimer = setTimeout(() => { el.hidden = true; }, duration);
+    }
+    function addActivity(type, title, detail = '', extra = {}) {
+      state.activities.unshift({ id: Date.now() + Math.random(), type, title, detail, time: state.time, ...extra });
+      state.actionCount++;
+    }
+    function vibrate(pattern = [220, 180, 220]) {
+      if (!state.accessibility.vibration) return;
+      try { if (typeof navigator.vibrate === 'function') navigator.vibrate(pattern); } catch (_) { /* Captions remain the primary signal. */ }
+    }
+    function stopSpeech() {
+      speechToken++;
+      clearTimeout(speechTimer);
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) { }
+      document.querySelectorAll('.is-speaking').forEach(el => el.classList.remove('is-speaking'));
+    }
+    function speak(english, tamil = '') {
+      stopSpeech();
+      const token = speechToken;
+      const targets = () => document.querySelectorAll('[data-caption]');
+      targets().forEach(el => el.classList.add('is-speaking'));
+      const finish = () => { if (token === speechToken) targets().forEach(el => el.classList.remove('is-speaking')); };
+      speechTimer = setTimeout(finish, Math.min(14000, Math.max(3200, english.length * 65)));
+      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+      try {
+        const voices = window.speechSynthesis.getVoices();
+        const tamilVoice = state.accessibility.bilingual && tamil ? voices.find(v => /^ta[-_]/i.test(v.lang)) : null;
+        const utterance = new SpeechSynthesisUtterance(tamilVoice ? tamil : english);
+        utterance.lang = tamilVoice ? 'ta-IN' : 'en-IN';
+        utterance.rate = state.accessibility.speed === .75 ? .78 : state.accessibility.speed;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+        const voice = tamilVoice || voices.find(v => /^en[-_]IN$/i.test(v.lang)) || voices.find(v => /^en[-_]/i.test(v.lang));
+        if (voice) utterance.voice = voice;
+        utterance.onend = finish;
+        utterance.onerror = () => { /* Keep the timed visual speaking cue if audio is unavailable. */ };
+        window.speechSynthesis.speak(utterance);
+      } catch (_) { /* A blocked speech engine never blocks the visible reply. */ }
+    }
+
+    function seniorStatus(compact = false) {
+      const battery = `<span class="battery">${icon('battery')}84%</span>`;
+      const band = `<span class="band-status${state.vitals.bandConnected ? '' : ' is-off'}" role="img" aria-label="Saathi Band ${state.vitals.bandConnected ? 'connected' : 'not connected'}">${icon('band')}${state.vitals.bandConnected ? 'BAND' : 'NO BAND'}</span>`;
+      return `<header class="senior-status ${compact ? 'compact' : ''}" aria-label="Phone status">
+        <div class="status-left"><span class="senior-wordmark">${icon('saathi')}saathi</span><span class="senior-time">${state.time}</span><span class="senior-date">Fri, 4 Dec</span>${compact ? battery : ''}</div>
+        <div class="status-right"><button class="voice-mode" data-action="toggle-language" aria-label="Slow voice and captions. ${state.accessibility.bilingual ? 'Tamil and English. Switch to English only.' : 'English only. Switch to Tamil and English.'}">${icon('volume')}<span>Slow Voice<br>+ Captions</span></button>${compact ? '' : `<span class="status-meta">${band}${battery}</span>`}</div>
+      </header>`;
+    }
+    const backHome = () => `<button class="back-home" data-action="senior-home">${icon('back')}BACK TO HOME</button>`;
+    const action = (label, name, style = '', symbol = '', attrs = '') => `<button class="senior-action ${style}" data-action="${name}" ${attrs}>${symbol ? icon(symbol) : ''}<span>${label}</span></button>`;
+    const caption = (english, tamil = '') => `<div class="caption-box" data-caption aria-live="polite">${state.accessibility.bilingual && tamil ? `<p class="tamil" lang="ta">${esc(tamil)}</p>` : ''}<p>${esc(english)}</p></div>`;
+
+    function renderHome() {
+      const next = nextMedicine();
+      const nextTime = next?.id === 'night' && state.snoozed ? state.snoozeUntil : next ? timeLabel(next.time) : '';
+      const medicineSub = next ? `NEXT: ${nextTime}<br>${esc(next.pill.toUpperCase().replace('TABLET', 'PILL'))}` : `ALL ${state.medicines.length} TAKEN ${icon('check')}`;
+      return `${seniorStatus()}<div class="home-grid" aria-label="Raghavan's home screen">
+        <button class="launcher-tile tile-med" data-action="senior-nav" data-value="medicines">${icon('pill', 'tile-icon')}<span class="tile-title">MY<br>MEDICINES</span><span class="tile-description">${medicineSub}</span></button>
+        <button class="launcher-tile tile-call" data-action="senior-nav" data-value="contacts">${icon('phone', 'tile-icon')}<span class="tile-title">CALL<br>FAMILY</span><span class="tile-description">PRIYA · KARTHIK<br>DR. RAMESH</span></button>
+        <button class="launcher-tile tile-health" data-action="senior-nav" data-value="health">${icon('health', 'tile-icon')}<span class="tile-title">MY<br>HEALTH</span><span class="tile-description">BP ${state.health.bp.sys}/${state.health.bp.dia}<br>SUGAR ${state.health.sugar.value}<br>HR ${state.vitals.heartRate} · SpO2 ${state.vitals.spo2}%</span></button>
+        <button class="launcher-tile tile-privacy" data-action="senior-nav" data-value="privacy">${icon('shield', 'tile-icon')}<span class="tile-title">MY<br>PRIVACY</span><span class="tile-description">YOU CONTROL<br>WHAT FAMILY<br>SEES</span></button>
+        <button class="launcher-tile tile-sos" data-action="start-sos">${icon('alert', 'tile-icon')}<span><span class="tile-title">${state.sos.active ? 'SOS IS ACTIVE' : 'HELP / SOS'}</span><span class="tile-description">${state.sos.active ? 'TAP TO SEE YOUR HELP' : 'PRESS FOR EMERGENCY HELP'}</span></span></button>
+      </div><button class="voice-bar" data-action="senior-nav" data-value="voice">${icon('mic')}<span class="voice-bar-label">TAP TO SPEAK</span><span class="voice-bar-language" lang="ta">தமிழ் / EN</span></button>`;
+    }
+
+    function seniorMedicineList() {
+      return `<h2 class="medicine-list-heading">Today's ${state.medicines.length} medicines</h2>${state.medicines.slice().sort((a,b) => a.time.localeCompare(b.time)).map(m => `<button class="senior-med-row" data-action="select-medicine" data-id="${esc(m.id)}"><span><strong>${esc(m.name)} ${esc(m.strength)}</strong>${timeLabel(m.time)}<br>${esc(m.instructions)}</span><span class="med-status">${m.taken ? icon('check') : icon('arrow')}</span></button>`).join('')}`;
+    }
+
+    function renderMedicines() {
+      const med = selectedMedicine();
+      if (med.taken) {
+        const privateConfirmation = state.privacy.medicine !== 'always';
+        const note = med.resolvedAlert ? 'Priya knows the alert is resolved. You can both rest easy.' : privateConfirmation ? 'Priya does not need to be disturbed.' : 'Your confirmation is shared with Priya.';
+        return `<div class="senior-scroll view-enter" data-scroll><div class="success-state"><div class="success-symbol">${icon('check')}</div><h1 tabindex="-1">Well done, Appa!</h1><p>${note}</p><p class="taken-note">${esc(med.name)} ${esc(med.strength)}<br>Taken at ${esc(med.takenAt)}.<br>Please do not take it again.</p>${action('BACK TO MY DAY', 'senior-home', 'positive', 'home')}</div>${seniorMedicineList()}</div>`;
+      }
+      if (state.snoozed && med.id === 'night') {
+        const finalReminder = state.demoPhase === 'second';
+        const alreadyEscalated = state.demoPhase === 'escalated';
+        const note = alreadyEscalated ? 'Your tablet is still unconfirmed. If you are unsure, call Priya before taking another.' : finalReminder && state.privacy.medicine !== 'off' ? 'If your tablet is still unconfirmed at 10 PM, Priya will be alerted too.' : 'Your tablet is still waiting. We have not marked it as taken.';
+        const demoAction = alreadyEscalated ? 'repeat-reminder' : finalReminder ? 'escalate' : 'second-reminder';
+        return `<div class="senior-scroll view-enter" data-scroll><div class="success-state"><div class="success-symbol">${icon('clock')}</div><h1 tabindex="-1">Okay, Appa.<br>We have time.</h1><p>I will check again at<br><strong>${state.snoozeUntil}.</strong></p>${caption(note)}${action('I TOOK IT NOW', 'confirm-medicine', 'positive', 'check')}${action(`Demo: jump to ${state.snoozeUntil}`, demoAction, '', 'play')}</div>${seniorMedicineList()}</div>`;
+      }
+      const isNight = med.id === 'night';
+      const english = isNight ? (state.demoPhase === 'second' ? 'Appa, a gentle second reminder for your 9 PM BP tablet.' : 'Appa, time for your 9 PM BP tablet') : `Appa, time for your ${timeLabel(med.time)} ${med.name} tablet.`;
+      const tamil = isNight ? 'அப்பா, இரவு 9 மணி பிபி மாத்திரை நேரம்' : '';
+      return `<div class="senior-scroll medicine-scroll view-enter" data-scroll>
+        <div class="sensor-banner"><span class="reminder-beacon" data-speech-indicator>${icon('vibrate')}</span><span>${state.accessibility.vibration ? 'Vibrating' : 'Vibration off'} + Speaking Slowly (${state.accessibility.speed.toFixed(2)}x)</span></div>
+        <p class="band-note">${icon('band')}Your Saathi Band will also buzz for this reminder.</p>
+        <div class="pill-tray"><span class="tablet" role="img" aria-label="A round white tablet with a score line"></span><div><h1 class="pill-name" tabindex="-1">${esc(med.name)} ${esc(med.strength)}</h1><p class="pill-details">${esc(med.pill.replace(/^1 white/, '1 White'))}<br>${esc(med.instructions)}</p></div></div>
+        ${caption(english, tamil)}
+        ${action('Replay Slowly', 'replay-reminder', '', 'volume')}
+        ${isNight ? `<button class="demo-skip" data-action="escalate">Demo: Skip to 10:00 PM Escalation</button>` : ''}
+        ${seniorMedicineList()}
+      </div><div class="medicine-actions">${action('YES, I TOOK IT', 'confirm-medicine', 'positive', 'check')}${action('REMIND ME IN 30 MIN', 'snooze-medicine', 'secondary', 'clock')}</div>`;
+    }
+
+    function renderContacts() {
+      return `<div class="senior-scroll view-enter" data-scroll><h1 class="senior-heading" tabindex="-1">Your people</h1><p class="senior-intro">One tap. A familiar voice.</p><div class="contact-grid">${['Priya', 'Karthik', 'Suresh', 'Dr. Ramesh'].map(name => `<button class="contact-tile" data-action="call-contact" data-name="${esc(name)}">${portrait(name)}<span class="contact-name">${esc(name)}</span><span class="contact-role">${esc(contacts[name].role)}${contacts[name].place ? `<br>${esc(contacts[name].place)}` : ''}</span></button>`).join('')}</div></div>`;
+    }
+
+    function callContents(isFamily = false) {
+      const call = state.call;
+      if (!call) return '';
+      return `<div class="call-view ${isFamily ? 'family-call' : ''}">${portrait(call.name)}<h1 tabindex="-1">CALLING ${esc(call.name.toUpperCase())}...</h1><p class="call-description" data-call-status>Connecting a demo call</p><div class="call-timer" aria-label="Call duration">${callDuration()}</div>${isFamily ? `<button class="family-button outline" data-action="toggle-speaker">${icon('volume')}${call.speaker ? 'SPEAKER ON' : 'SPEAKER OFF'}</button>` : action(call.speaker ? 'SPEAKER ON' : 'SPEAKER OFF', 'toggle-speaker', '', 'volume')}<div class="call-space"></div>${isFamily ? `<button class="family-button danger" data-action="end-call">${icon('phone')}End call</button>` : action('END CALL', 'end-call', 'danger end-call', 'phone')}</div>`;
+    }
+
+    function renderHealth() {
+      return `<div class="senior-scroll view-enter" data-scroll><h1 class="senior-heading" tabindex="-1">My health</h1>
+        ${state.healthReply ? `${caption(state.healthReply, state.healthReplyTamil)}<button class="senior-action" data-action="replay-health">${icon('volume')}Replay my reply</button><div style="height:16px"></div>` : ''}
+        ${state.healthEntry ? `<div class="voice-entry"><h2>Say your reading, or tap one.</h2>${action('"BP 142, 92"', 'quick-reading', '', 'mic', 'data-type="bp" data-value="142,92"')}${action('"Sugar 160"', 'quick-reading', '', 'mic', 'data-type="sugar" data-value="160"')}<p class="senior-intro" style="margin:14px 0 0">Demo readings. No microphone needed.</p></div>` : ''}
+        <button class="health-reading" data-action="open-health-entry"><span class="reading-label">BLOOD PRESSURE</span><span class="reading-value">${state.health.bp.sys} / ${state.health.bp.dia}</span><span class="reading-context">${bpLabel()}<br>Today ${state.health.bp.time}</span></button>
+        <button class="health-reading" data-action="open-health-entry"><span class="reading-label">BLOOD SUGAR</span><span class="reading-value">${state.health.sugar.value} <small>mg/dL</small></span><span class="reading-context">${esc(state.health.sugar.context)}</span></button>
+        <div class="band-reading"><span class="reading-label">${icon('band')}HEART RATE</span><span class="reading-value">${state.vitals.heartRate} <small>bpm</small></span><span class="band-est">From your Saathi Band · estimate</span></div>
+        <div class="band-reading"><span class="reading-label">${icon('band')}SpO2</span><span class="reading-value">${state.vitals.spo2} <small>%</small></span><span class="band-est">From your Saathi Band · estimate</span></div>
+        ${action('SPEAK NEW READING', 'open-health-entry', 'dark', 'mic')}
+        ${state.health.bp.sys >= 180 || state.health.bp.dia >= 120 || state.health.sugar.value > 250 || state.health.sugar.value < 70 ? action('CALL DR. RAMESH NOW', 'call-contact', 'danger', 'phone', 'data-name="Dr. Ramesh"') : ''}
+        <p class="senior-intro" style="margin:18px 0 0">${state.privacy.health ? 'Your readings and band vitals are shared with Priya.' : 'Your readings are private. Priya cannot see them.'}</p>
+      </div>`;
+    }
+
+    function rocker(key, title, choices, value, current) {
+      return `<section class="privacy-group"><h2>${title}</h2><div class="rocker-options" role="group" aria-label="${title}">${choices.map(([v, label]) => `<button data-action="set-privacy" data-key="${key}" data-value="${v}" aria-pressed="${String(value) === v}">${label}</button>`).join('')}</div><p class="privacy-current">${current}</p></section>`;
+    }
+    function renderPrivacy() {
+      return `<div class="senior-scroll view-enter" data-scroll><h1 class="senior-heading" tabindex="-1">YOU DECIDE WHAT PRIYA SEES</h1><p class="senior-intro">Your independence dial.<br>Your phone. Your choice.</p>
+        ${rocker('medicine', 'Medicine Updates', [['missed', 'Only if<br>missed'], ['always', 'Always'], ['off', 'Off']], state.privacy.medicine, {missed: 'Only a missed dose alerts Priya.', always: 'Every confirmation is shared.', off: 'No medicine updates are shared.'}[state.privacy.medicine])}
+        ${rocker('health', 'BP, Sugar &amp; Vitals Readings', [['true', 'ON'], ['false', 'OFF']], state.privacy.health, state.privacy.health ? 'Priya can see your readings and band vitals.' : 'Your readings stay with you.')}
+        ${rocker('location', 'My Live Location', [['sos', 'Only on SOS'], ['always', 'Always']], state.privacy.location, state.privacy.location === 'sos' ? 'Hidden unless you ask for help.' : 'Priya can see that you are at home.')}
+        <p class="privacy-footnote">You can change your mind any time.<br><br>During an SOS, your location and recent BP are shared to help Priya and Suresh find you.</p>
+      </div>`;
+    }
+
+    function renderSOS() {
+      if (state.sos.active) {
+        return `<div class="senior-scroll view-enter" data-scroll><div class="sos-live-banner">${icon('alert')}HELP IS ON ITS WAY</div><h1 class="senior-heading" tabindex="-1">You are not alone, Appa.</h1><p class="senior-intro">Please sit somewhere safe. Your family and neighbour have been alerted.</p><div class="sos-check">${icon('check')}Priya Called</div><div class="sos-check">${icon('check')}Neighbour Suresh Alerted</div><div class="sos-check">${icon('check')}Location &amp; Recent BP Shared</div><p class="senior-intro" style="margin-top:20px">Adyar, Chennai<br>BP ${state.health.bp.sys} / ${state.health.bp.dia}</p>${action('CALL PRIYA AGAIN', 'call-contact', 'dark', 'phone', 'data-name="Priya"')}${action('I AM SAFE NOW', 'confirm-safe', '', 'check')}<p class="senior-intro" style="margin:17px 0 0">In a real emergency, call 112. This prototype does not contact emergency services.</p></div>`;
+      }
+      return `<div class="senior-scroll view-enter" data-scroll><div class="sos-countdown"><div class="countdown-disc"><svg viewBox="0 0 152 152" aria-hidden="true"><circle cx="76" cy="76" r="66" fill="none" stroke="#F1DAD5" stroke-width="8"/><circle id="countdown-ring" cx="76" cy="76" r="66" fill="none" stroke="#9F1717" stroke-width="8" stroke-dasharray="415" stroke-dashoffset="${415 * (1 - state.sos.countdown / 3)}" style="transition:stroke-dashoffset 1s linear"/></svg><strong id="countdown-number">${state.sos.countdown}</strong></div><h1 tabindex="-1" id="sos-countdown-label">Alerting Priya &amp; Neighbour Suresh in ${state.sos.countdown}...</h1>${action('CANCEL - I AM OKAY', 'cancel-sos', 'positive', 'close')}${action('SEND NOW', 'send-sos', 'danger', 'alert')}<p>We will share your location and recent BP for this emergency.</p></div></div>`;
+    }
+
+    function renderVoice() {
+      return `<div class="senior-scroll view-enter" data-scroll><div class="sound-bars" aria-hidden="true">${'<span></span>'.repeat(7)}</div><h1 class="voice-title" tabindex="-1">${state.listening ? "I'm listening, Appa." : "I'm ready, Appa."}</h1><p class="voice-subtitle">Tamil or English. Take your time.</p>
+        ${state.voiceHeard ? `<p class="senior-intro">You said: "${esc(state.voiceHeard)}"</p>` : ''}
+        ${state.voiceResponse ? `${caption(state.voiceResponse, state.voiceTamil)}${action('REPLAY SLOWLY', 'replay-voice', '', 'volume')}${state.voiceResponse.includes('night tablet is waiting') ? action('SHOW MY NIGHT TABLET', 'show-night-medicine', 'positive', 'pill') : ''}` : ''}
+        <h2 class="sr-only">Tap a sample command. No microphone needed.</h2><div class="voice-commands">
+          <button class="senior-action voice-command" data-action="voice-command" data-command="call">${icon('phone')}<span>"Priya-ku call pannu"<span class="command-hint">Call Priya</span></span></button>
+          <button class="senior-action voice-command" data-action="voice-command" data-command="bp">${icon('health')}<span>"BP 140, 90"</span></button>
+          <button class="senior-action voice-command" data-action="voice-command" data-command="refill">${icon('pill')}<span>"Order my BP medicines"</span></button>
+          <button class="senior-action voice-command" data-action="voice-command" data-command="status">${icon('clock')}<span>"Did I take my night pill?"</span></button>
+        </div><div style="margin-top:18px">${action(state.listening ? 'STOP LISTENING' : 'USE MICROPHONE', 'microphone', 'dark', 'mic')}</div>
+        <p class="senior-intro" style="margin:15px 0">Optional: your browser may process microphone audio online. No microphone is needed for the samples.</p></div>`;
+    }
+
+    function renderVitals() {
+      const stage = state.vitalsEscalation.stage;
+      const seconds = Math.max(0, state.vitals.confirmDeadlineSec);
+      const recheck = state.vitalsEscalation.recheck;
+      if (stage === 'confirmed_ok') {
+        return `<div class="senior-scroll view-enter" data-scroll><div class="success-state"><div class="success-symbol">${icon('check')}</div><h1 tabindex="-1">Noted, Appa.<br>Glad you're alright.</h1><p>Your band has settled: HR ${state.vitals.heartRate} bpm · SpO2 ${state.vitals.spo2}%.</p><p class="taken-note">${state.privacy.health ? 'Priya can see that you are fine. No alert was sent.' : 'Your readings stay with you. No alert was sent.'}</p><button class="demo-skip" data-action="vitals-still-abnormal">Demo: band still unusual → alert Priya</button>${action('BACK TO MY DAY', 'senior-home', 'positive', 'home')}</div></div>`;
+      }
+      if (stage === 'escalated') {
+        return `<div class="senior-scroll view-enter" data-scroll><div class="sos-live-banner">${icon('alert')}PRIYA HAS BEEN ALERTED</div><h1 class="senior-heading" tabindex="-1">Help is on the way, Appa.</h1><p class="senior-intro">Your band flagged an unusual change and there was no reply in time.</p><div class="sos-check">${icon('check')}Priya alerted with your band readings</div><div class="sos-check">${icon('check')}Recent BP shared with the alert</div><p class="senior-intro" style="margin-top:18px">HR ${state.vitals.heartRate} bpm · SpO2 ${state.vitals.spo2}%<br>Band readings are estimates, not a clinical measurement.</p>${action('CALL PRIYA', 'call-contact', 'dark', 'phone', 'data-name="Priya"')}${action('I AM OKAY NOW', 'vitals-resolve', 'positive', 'check')}<p class="senior-intro" style="margin:17px 0 0">In a real emergency, call 112. This prototype does not contact emergency services.</p></div>`;
+      }
+      const vitalsWindow = state.vitalsEscalation.window || VITALS_CONFIRM_SECONDS;
+      const ring = 415 * (1 - seconds / vitalsWindow);
+      return `<div class="senior-scroll view-enter vitals-prompt" data-scroll>
+        <div class="sensor-banner"><span class="reminder-beacon" data-speech-indicator>${icon('vibrate')}</span><span>${state.accessibility.vibration ? 'Band + phone vibrating' : 'Band connected'} + Speaking Slowly (${state.accessibility.speed.toFixed(2)}x)</span></div>
+        ${caption(recheck ? 'Appa, a second quick check. Are you alright?' : 'Appa, are you alright?', recheck ? 'அப்பா, மீண்டும் ஒரு சிறிய சோதனை. நீங்கள் நலமா?' : 'அப்பா, நீங்கள் நலமா?')}
+        <div class="countdown-disc"><svg viewBox="0 0 152 152" aria-hidden="true"><circle cx="76" cy="76" r="66" fill="none" stroke="#F6E0D3" stroke-width="8"/><circle id="vitals-ring" cx="76" cy="76" r="66" fill="none" stroke="#C2410C" stroke-width="8" stroke-dasharray="415" stroke-dashoffset="${ring}" style="transition:stroke-dashoffset 1s linear"/></svg><strong id="vitals-number">${seconds}</strong></div>
+        <p class="vitals-count-label">${recheck ? 'Second check. ' : ''}Priya is alerted in <span id="vitals-seconds">${seconds}</span> seconds if there is no reply.</p>
+        <div class="vitals-reading-row"><div><p class="vitals-reading-label">Heart rate</p><p class="vitals-reading-value">${state.vitals.heartRate} bpm</p></div><div><p class="vitals-reading-label">SpO2</p><p class="vitals-reading-value">${state.vitals.spo2}%</p></div></div>
+        <p class="senior-intro">From your Saathi Band. This is an estimate, not a clinical reading.</p>
+        <button class="demo-skip" data-action="vitals-no-response">Demo: no response → escalate to Priya</button>
+      </div><div class="medicine-actions">${action("I'M OKAY", 'vitals-ok', 'positive', 'check')}${action('I NEED HELP', 'vitals-help', 'danger', 'alert')}</div>`;
+    }
+
+    function renderSenior() {
+      let content = '';
+      if (state.seniorScreen === 'home') content = renderHome();
+      else {
+        const screens = { medicines: renderMedicines, contacts: renderContacts, health: renderHealth, privacy: renderPrivacy, sos: renderSOS, voice: renderVoice, vitals: renderVitals, call: () => `<div class="senior-scroll view-enter" data-scroll>${callContents()}</div>` };
+        content = `${backHome()}${seniorStatus(true)}${(screens[state.seniorScreen] || renderHome)()}`;
+      }
+      return `<div class="senior-app">${content}</div>`;
+    }
+
+    function familyPrivacy() {
+      const medicine = { missed: 'Only if missed. Routine confirmations stay private.', always: 'All confirmations shared.', off: 'Off. No medicine alerts or confirmations shared.' }[state.privacy.medicine];
+      const location = state.sos.active ? 'Adyar, Chennai. Shared for this SOS.' : state.privacy.location === 'always' ? 'At home, Adyar, Chennai. Always shared.' : 'Hidden. Shared only during SOS.';
+      return `<section class="privacy-box" aria-label="Appa's sharing choices"><h2 class="privacy-box-heading">${icon('shield')}His independence. His choice.</h2><p class="privacy-detail"><strong>Medicines:</strong> ${medicine}</p><p class="privacy-detail"><strong>BP, sugar &amp; vitals:</strong> ${state.privacy.health ? 'Shared with you.' : state.sos.active ? 'Recent readings shared for this SOS only.' : 'Private. Appa has turned sharing off.'}</p><p class="privacy-detail"><strong>Location:</strong> ${location} <span>(Set by Appa)</span></p><p class="privacy-signature">Only Appa can change these choices on his phone.</p>${state.privacyNotice ? `<p class="privacy-notice">${esc(state.privacyNotice)}</p>` : ''}</section>`;
+    }
+
+    function visibleActivities() {
+      return state.activities.filter(item => {
+        if (item.type === 'health' || item.type === 'vitals') return state.privacy.health;
+        if (item.type === 'medicine') return state.privacy.medicine === 'always';
+        if (item.type === 'missed') return state.privacy.medicine !== 'off';
+        return true;
+      });
+    }
+
+    function renderTimeline() {
+      const all = visibleActivities();
+      const list = state.showAllActivity ? all : all.slice(0, 5);
+      return `<section><div class="section-heading"><h2>Little updates</h2><span>Today</span></div><ol class="timeline">${list.map(item => `<li><p class="timeline-time">${esc(item.time)}</p><p class="timeline-title">${esc(item.title)}</p><p class="timeline-detail">${esc(item.detail)}</p></li>`).join('')}</ol>${all.length > 5 ? `<button class="text-button" data-action="all-activity">${state.showAllActivity ? 'Show fewer updates' : 'See all updates'}</button>` : ''}</section>`;
+    }
+
+    function medicineSummary() {
+      if (state.privacy.medicine === 'off') return 'Medicines: kept private';
+      if (state.privacy.medicine === 'always') return `Medicines: ${takenCount()}/${state.medicines.length} taken`;
+      // The seeded 4/5 is the previously shared snapshot, not a new routine confirmation.
+      if (!state.medicineTouched && state.medicines.length === 5) return 'Medicines: 4/5 taken';
+      return 'Medicines: no missed-dose alerts';
+    }
+
+    function calmSummary() {
+      const snapshot = !state.medicineTouched && state.privacy.medicine === 'missed' && state.medicines.length === 5;
+      return `<section class="family-card calm-summary"><div class="summary-heading"><span class="summary-mark">${icon('check')}</span><h2>Appa is doing<br>well today</h2></div><div class="summary-line">${icon('pill')}<strong>${medicineSummary()}</strong></div>${snapshot ? '<p class="summary-snapshot">Earlier shared summary. New routine confirmations stay private.</p>' : ''}<div class="summary-line">${icon('clock')}Last active: ${state.actionCount ? 'just now' : '12 mins ago'}</div><div class="summary-line">${icon('shield')}No alerts needed</div>${state.privacy.health ? `<p class="family-band-line">${icon('band')}${['spike_detected', 'awaiting_confirm', 're_prompted'].includes(state.vitalsEscalation.stage) ? 'Band flagged a change · waiting for Appa to reply (no alert yet)' : `Saathi Band connected · HR ${state.vitals.heartRate} · SpO2 ${state.vitals.spo2}%`}</p>` : ''}<button class="family-button outline" data-action="family-call" data-name="Raghavan">${icon('phone')}A quick hello to Appa</button></section>`;
+    }
+
+    function missedDoseCard() {
+      return `<section class="family-card alert-card" aria-label="Missed medicine alert"><p class="alert-eyebrow">${icon('clock')}A check-in would help</p><h2>Appa's night tablet<br>is unconfirmed.</h2><div class="whatsapp-preview"><div class="whatsapp-heading">${icon('chat')}WHATSAPP ALERT / 10:00 PM</div><p>Saathi Alert (10:00 PM): Appa hasn't confirmed his 9:00 PM BP tablet after 2 reminders.</p></div><p class="alert-note">A missed tap is not always a missed tablet. A familiar voice can help.</p><button class="family-button" data-action="family-call" data-name="Raghavan">${icon('phone')}Call Appa</button><button class="family-button outline" data-action="family-call" data-name="Suresh">${icon('phone')}Call Neighbour Suresh</button><button class="text-button" data-action="checked-in">${state.alertChecked ? 'Checked in. Tablet still unconfirmed.' : 'I have checked in with Appa'}</button></section>`;
+    }
+
+    function familyVitalsCard() {
+      const at = state.vitalsEscalation.spikeAt || state.time;
+      const readingsVisible = state.privacy.health;
+      const locationLine = state.privacy.location === 'always' ? 'Last known location: Adyar, Chennai (shared always).' : 'Location hidden — shared only during SOS (Set by Appa).';
+      return `<section class="family-card alert-card vitals-alert-card" aria-label="Saathi Band alert">
+        <p class="alert-eyebrow">${icon('health')}BAND CHECK-IN / ${esc(at)}</p>
+        <h2>Appa's band flagged<br>an unusual change.</h2>
+        <div class="whatsapp-preview"><div class="whatsapp-heading">${icon('chat')}SAATHI ALERT</div><p>Saathi Alert: Appa's vitals showed an unusual change at ${esc(at)} and he hasn't responded.</p></div>
+        ${readingsVisible
+          ? `<div class="vitals-reading-row"><div><p class="vitals-reading-label">Heart rate</p><p class="vitals-reading-value">${state.vitals.heartRate} bpm</p></div><div><p class="vitals-reading-label">SpO2</p><p class="vitals-reading-value">${state.vitals.spo2}%</p></div></div><p class="alert-note">Band estimates, not a clinical measurement. ${esc(locationLine)}</p>`
+          : `<p class="alert-note">Appa keeps routine readings private, so the band values are hidden (Set by Appa). ${esc(locationLine)}</p>`}
+        <button class="family-button danger" data-action="family-call" data-name="Raghavan">${icon('phone')}Call Appa now</button>
+        <button class="family-button outline" data-action="family-call" data-name="Suresh">${icon('phone')}Call Neighbour Suresh</button>
+        <button class="text-button" data-action="resolve-vitals">Appa is fine. Resolve alert.</button>
+      </section>`;
+    }
+
+    function familySOSCard() {
+      const preview = hasDoseAlert() ? "Saathi Alert (10:00 PM): Appa hasn't confirmed his 9:00 PM BP tablet after 2 reminders." : `Saathi SOS (${state.sos.startedAt}): Raghavan has asked for help. Priya and neighbour Suresh have been alerted. Location: Adyar, Chennai.`;
+      return `<section class="family-card sos-family alert-card" aria-label="Active SOS emergency">
+        <p class="alert-eyebrow">${icon('alert')}SOS FROM APPA / ${esc(state.sos.startedAt)}</p><h2>Appa has asked<br>for help.</h2>
+        <p class="alert-note">Suresh in Flat 3B has also been alerted. Please call Appa now.</p>
+        <button class="family-button danger" data-action="family-call" data-name="Raghavan">${icon('phone')}Call Appa now</button>
+        <button class="family-button outline" data-action="family-call" data-name="Suresh">${icon('phone')}Call Neighbour Suresh</button>
+        <div class="emergency-location" style="margin-top:17px">${icon('pin')}<span><strong>At home, Adyar, Chennai</strong><br>Location shared for this emergency.<br>Recent BP: ${state.health.bp.sys} / ${state.health.bp.dia}</span></div>
+        <div class="whatsapp-preview"><div class="whatsapp-heading">${icon('chat')}WHATSAPP ALERT / ${hasDoseAlert() ? '10:00 PM' : esc(state.sos.startedAt)}</div><p>${esc(preview)}</p></div>
+        <button class="text-button" data-action="confirm-safe">Appa is safe. Resolve SOS.</button>
+      </section>`;
+    }
+
+    function refillCard() {
+      if (!state.refill) return '';
+      const { status } = state.refill;
+      if (status === 'declined') {
+        return `<section class="family-card"><div class="refill-heading">${icon('pill')}<h2>Refill kept on hold</h2></div><p class="refill-copy">You declined the ₹128 payment for now. Appa's phone will be told gently, and you can call him about it.</p><button class="family-button outline" data-action="family-call" data-name="Raghavan">${icon('phone')}Call Appa</button></section>`;
+      }
+      const approved = status === 'approved';
+      return `<section class="family-card"><div class="refill-heading">${icon(approved ? 'check' : 'pill')}<h2>${approved ? 'Refill approved' : 'A small thing he needs'}</h2></div><p class="refill-copy">${approved ? 'Your ₹128 demo payment is approved. Adyar Pharmacy will prepare Appa\'s Amlodipine refill.' : 'Appa requested an Amlodipine 5mg refill from Adyar Pharmacy. He has asked you to approve the ₹128 payment.'}</p>${!approved ? `<button class="family-button" data-action="approve-refill">${icon('check')}Approve ₹128 payment</button><button class="family-button light" data-action="decline-refill">Decline for now</button>` : `<button class="family-button outline" data-action="family-call" data-name="Raghavan">${icon('phone')}Let Appa know</button>`}</section>`;
+    }
+
+    function renderToday() {
+      const vitalsAlert = state.vitalsEscalation.stage === 'escalated';
+      const alert = state.sos.active || hasDoseAlert() || vitalsAlert;
+      const refillNeedsApproval = !alert && state.refill?.status === 'pending';
+      const headline = state.sos.active ? 'He asked for help. Please call him now.' : hasDoseAlert() ? 'A check-in, not a reason to panic.' : vitalsAlert ? 'His band flagged something and he did not reply.' : 'A little peace of mind, from Bangalore.';
+      return `<p class="family-overline">FRIDAY, 4 DECEMBER</p><h1 class="family-heading" tabindex="-1">Appa's day</h1><p class="family-description">${headline}</p>
+        ${!alert && !refillNeedsApproval ? `<div class="appa-profile">${portrait('Raghavan')}<div><p class="appa-profile-name">Raghavan, 72</p><p class="appa-profile-detail">Adyar, Chennai</p></div><span class="connected-label"><span class="live-dot"></span>Connected</span></div>` : '<div style="height:20px"></div>'}
+        ${refillNeedsApproval ? refillCard() : ''}
+        ${state.sos.active ? familySOSCard() : hasDoseAlert() ? missedDoseCard() : vitalsAlert ? familyVitalsCard() : calmSummary()}
+        ${!refillNeedsApproval ? refillCard() : ''}${familyPrivacy()}${renderTimeline()}`;
+    }
+
+    function renderFamilyHealth() {
+      const html = `<p class="family-overline">SHARED WITH CARE</p><h1 class="family-heading" tabindex="-1">His health,<br>at a glance.</h1><p class="family-description">A clear picture for you and Dr. Ramesh.</p>`;
+      if (!canSeeHealth()) return `${html}<section class="private-state">${icon('shield')}<h2>These readings<br>are Appa's to share.</h2><p>Appa has turned off BP, sugar and band vitals sharing. His readings are still safe on his phone. You can always call for a chat.</p></section><button class="family-button outline" data-action="family-call" data-name="Raghavan">${icon('phone')}Call Appa</button>${familyPrivacy()}`;
+      if (!state.privacy.health && state.sos.active) {
+        return `${html}<p class="privacy-notice">Appa keeps routine readings private. This recent BP was shared for the active SOS only.</p><div class="family-readings"><p class="family-reading-label">Emergency BP</p><p class="family-reading-value">${state.health.bp.sys} / ${state.health.bp.dia} <small>mmHg</small></p><p class="family-reading-context">${state.health.bp.time}</p></div><button class="family-button outline" data-action="family-call" data-name="Raghavan">${icon('phone')}Call Appa now</button>`;
+      }
+      const trend = [136, 132, 138, 135, 130, 137, state.health.bp.sys];
+      return `${html}
+        <div class="family-readings">
+          <div class="family-reading"><div><p class="family-reading-label">Blood pressure</p><p class="family-reading-value">${state.health.bp.sys} / ${state.health.bp.dia} <small>mmHg</small></p><p class="family-reading-context">Today, ${state.health.bp.time}</p></div><span class="reading-tag">${bpLabel()}</span></div>
+          <div class="family-reading"><div><p class="family-reading-label">Blood sugar</p><p class="family-reading-value">${state.health.sugar.value} <small>mg/dL</small></p><p class="family-reading-context">${esc(state.health.sugar.context)} / ${state.health.sugar.time}</p></div><span class="reading-tag">${state.health.sugar.context.startsWith('After') ? 'After meal' : 'Voice entry'}</span></div>
+          <div class="family-reading"><div><p class="family-reading-label">Heart rate · Saathi Band</p><p class="family-reading-value">${state.vitals.heartRate} <small>bpm</small></p><p class="family-reading-context">Continuous estimate, not a clinical reading</p></div><span class="reading-tag">${state.vitals.lastPattern === 'spike_detected' ? 'Unusual change' : 'Usual range'}</span></div>
+          <div class="family-reading"><div><p class="family-reading-label">SpO2 · Saathi Band</p><p class="family-reading-value">${state.vitals.spo2} <small>%</small></p><p class="family-reading-context">Continuous estimate, not a clinical reading</p></div><span class="reading-tag">${state.vitals.spo2 < 95 ? 'Below usual' : 'Usual range'}</span></div>
+        </div>
+        <section class="trend" aria-label="Seven day systolic blood pressure trend">
+          <h2 class="trend-title">Blood pressure / last 7 days</h2><p class="trend-subtitle">Systolic readings, in mmHg</p>
+          <div class="trend-bars">${trend.map(n => `<div class="trend-column"><span class="trend-value">${n}</span><div class="trend-bar" style="height:${Math.min(95, Math.max(35, (n - 100) * 1.65))}px"></div></div>`).join('')}</div>
+          <div class="trend-dates">${['28 Nov', '29', '30', '1 Dec', '2', '3', 'Today'].map(d => `<span>${d}</span>`).join('')}</div>
+        </section>
+        <div class="section-heading"><h2>Recent readings</h2><span>Today</span></div>
+        ${state.healthLogs.map(log => `<div class="family-log-row">${icon(log.type === 'bp' ? 'health' : 'drop')}<div><p class="family-log-title">${log.type === 'bp' ? `BP ${log.sys} / ${log.dia}` : `Sugar ${log.value} mg/dL`}</p><p class="family-log-meta">${esc(log.time)} / ${esc(log.source)}</p></div></div>`).join('')}
+        <div class="section-heading"><h2>Saathi Band</h2><span>Today</span></div>
+        ${state.vitalsLogs.slice(0, 4).map(log => `<div class="family-log-row">${icon('band')}<div><p class="family-log-title">HR ${log.hr} bpm · SpO2 ${log.spo2}%</p><p class="family-log-meta">${esc(log.time)} / ${esc(log.note)}</p></div></div>`).join('')}
+        <p class="health-disclaimer">Band readings are estimates from the wrist band, not a clinical measurement. Dr. Ramesh can help interpret the pattern. This is not a diagnosis.</p>
+        <button class="family-button outline" data-action="export-pdf">${icon('print')}Export Doctor Visit PDF</button>`;
+    }
+
+    function renderSetup() {
+      return `<p class="family-overline">A LITTLE HELP FROM YOUR SIDE</p><h1 class="family-heading" tabindex="-1">Set up here.<br>Simple over there.</h1><p class="family-description">Appa never has to touch settings.</p><section class="setup-section"><div class="setup-section-head"><h2>Daily medicines</h2><button class="add-medicine" data-action="add-medicine">${icon('add')}Add medicine</button></div>${state.medicines.slice().sort((a,b) => a.time.localeCompare(b.time)).map(m => `<div class="schedule-row"><span class="schedule-pill">${icon('pill')}</span><div><p class="schedule-name">${esc(m.name)} ${esc(m.strength)}</p><p class="schedule-directions">${esc(m.instructions)}</p></div><span class="schedule-time">${timeLabel(m.time)}</span></div>`).join('')}</section><section class="setup-section"><div class="setup-section-head"><h2>Comfort &amp; accessibility</h2></div><div class="settings-row"><div><p class="setting-label">Voice speed</p><p class="setting-detail">Slow for hearing loss</p></div><select data-setting="speed" aria-label="Senior voice speed"><option value="0.65" ${state.accessibility.speed === .65 ? 'selected' : ''}>0.65x / Extra slow</option><option value="0.75" ${state.accessibility.speed === .75 ? 'selected' : ''}>0.75x / Slow</option><option value="0.9" ${state.accessibility.speed === .9 ? 'selected' : ''}>0.90x / Gentle</option></select></div><div class="settings-row"><div><p class="setting-label">Language</p><p class="setting-detail">Voice &amp; captions</p></div><select data-setting="language" aria-label="Senior caption language"><option value="bilingual" ${state.accessibility.bilingual ? 'selected' : ''}>Tamil + English</option><option value="english" ${!state.accessibility.bilingual ? 'selected' : ''}>English only</option></select></div><div class="settings-row"><div><p class="setting-label">Vibration</p><p class="setting-detail">A reminder he can feel</p></div><button class="setting-toggle" data-action="toggle-vibration" aria-pressed="${state.accessibility.vibration}">${state.accessibility.vibration ? 'High' : 'Off'}</button></div></section><p class="setup-footnote">${icon('shield')}You can make his phone easier to use. Only Appa can decide what he shares with you.</p>`;
+    }
+
+    function renderFamily() {
+      const tabs = [['today', 'home', 'Today'], ['health', 'health', 'Health'], ['setup', 'settings', 'Remote Setup']];
+      const body = { today: renderToday, health: renderFamilyHealth, setup: renderSetup }[state.familyTab]();
+      const showStrip = state.familyTab !== 'today' && (state.sos.active || hasDoseAlert() || state.vitalsEscalation.stage === 'escalated');
+      const alertStrip = showStrip ? `<button class="family-alert-strip ${state.sos.active ? 'sos-strip' : ''}" data-action="family-tab" data-value="today">${icon(state.sos.active ? 'alert' : 'clock')}<span>New alert — tap to view</span>${icon('arrow')}</button>` : '';
+      return `<div class="family-app">
+        <div class="family-system" aria-label="Phone status"><span>${state.time}</span><span class="system-indicators">${icon('signal')}${icon('battery')}84%</span></div>
+        <header class="family-topbar"><div class="brand" aria-label="Saathi"><svg class="brand-symbol" aria-hidden="true"><use href="#i-saathi"/></svg><span class="brand-word">saathi</span></div><div class="family-profile"><span>Hi, Priya</span>${portrait('Priya')}</div></header>
+        ${alertStrip}<div class="family-scroll" data-scroll><div class="view-enter">${body}</div></div>
+        <nav class="family-tabs" aria-label="Family navigation">${tabs.map(([key, symbol, label]) => `<button class="family-tab" data-action="family-tab" data-value="${key}" ${state.familyTab === key ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></button>`).join('')}</nav>
+      </div>`;
+    }
+
+    function doctorSheet() {
+      const medicineDetails = state.privacy.medicine === 'always';
+      return `<div class="doctor-sheet"><div class="sheet-brand">saathi / Care summary</div><h2>For Dr. Ramesh</h2><p><strong>Raghavan, 72</strong><br>Adyar, Chennai<br>Friday, 4 December / ${esc(state.time)}</p><h3>Latest shared readings</h3><div class="sheet-row"><span>Blood pressure</span><strong>${state.health.bp.sys} / ${state.health.bp.dia} mmHg</strong></div><p class="sheet-meta">Today ${state.health.bp.time} / ${bpLabel()}</p><div class="sheet-row"><span>Blood sugar</span><strong>${state.health.sugar.value} mg/dL</strong></div><p class="sheet-meta">${esc(state.health.sugar.context)} / ${state.health.sugar.time}</p><div class="sheet-row"><span>Heart rate · Saathi Band</span><strong>${state.vitals.heartRate} bpm</strong></div><div class="sheet-row"><span>SpO2 · Saathi Band</span><strong>${state.vitals.spo2}%</strong></div><p class="sheet-meta">Band estimates, not a clinical measurement</p><h3>Medicine schedule</h3>${state.medicines.map(m => `<div class="sheet-row"><span>${esc(m.name)} ${esc(m.strength)}<br><span class="sheet-meta">${esc(m.instructions)}${medicineDetails ? ` / ${m.taken ? 'Taken' : 'Unconfirmed'}` : ''}</span></span><strong>${timeLabel(m.time)}</strong></div>`).join('')}<h3>Recent readings</h3>${state.healthLogs.slice(0, 5).map(log => `<div class="sheet-row"><span>${log.time}</span><strong>${log.type === 'bp' ? `${log.sys} / ${log.dia} mmHg` : `${log.value} mg/dL`}</strong></div>`).join('')}<p class="sheet-note">Prepared by Priya with readings Appa chose to share. ${medicineDetails ? '' : 'Routine medicine confirmations are not included, in line with Appa\'s sharing choices. '}Demonstration data only. Not a prescription or diagnosis.</p></div>`;
+    }
+
+    function renderModal() {
+      if (!state.modal) return '';
+      if (state.modal === 'safe') {
+        const senior = state.role === 'senior';
+        return `<div class="modal-scrim ${senior ? 'senior-modal' : ''}"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title">${senior ? 'Are you safe, Appa?' : 'Is Appa safe now?'}</h2><p style="margin-bottom:20px">This will tell Priya and Suresh that the SOS is resolved.</p>${senior ? `${action('YES, I AM SAFE', 'resolve-sos', 'positive', 'check')}${action('KEEP SOS ACTIVE', 'close-modal', 'danger', 'alert')}` : `<button class="family-button" data-action="resolve-sos">Yes, Appa is safe</button><button class="family-button outline" data-action="close-modal">Keep SOS active</button>`}</section></div>`;
+      }
+      const close = `<button class="modal-close" data-action="close-modal" aria-label="Close dialog">${icon('close')}</button>`;
+      if (state.modal === 'add') return `<div class="modal-scrim"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title">One less thing<br>for Appa to remember.</h2>${close}</div><p class="form-note">Add the medicine exactly as prescribed by his doctor. It appears on Appa's phone immediately.</p><form id="medicine-form"><div class="form-field"><label for="medicine-name">Medicine name</label><input id="medicine-name" name="name" placeholder="e.g. Calcium" required maxlength="50" autocomplete="off"></div><div class="form-field"><label for="medicine-strength">Strength</label><input id="medicine-strength" name="strength" placeholder="e.g. 500mg" required maxlength="25" autocomplete="off"></div><div class="form-field"><label for="medicine-time">Reminder time</label><input id="medicine-time" name="time" type="time" value="20:00" required></div><div class="form-field"><label for="medicine-instructions">When to take it</label><select id="medicine-instructions" name="instructions"><option>After dinner</option><option>After breakfast</option><option>After lunch</option><option>Before breakfast</option><option>At bedtime</option><option>As prescribed</option></select></div><p id="form-error" class="form-error" role="alert" hidden></p><button class="family-button" type="submit">${icon('add')}Add to Appa's phone</button><button class="family-button light" type="button" data-action="close-modal">Not now</button></form></section></div>`;
+      if (state.modal === 'pdf' && state.privacy.health) return `<div class="modal-scrim"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title">Doctor visit summary</h2>${close}</div>${doctorSheet()}<button class="family-button" data-action="print-summary">${icon('print')}Print / Save as PDF</button><button class="family-button light" data-action="close-modal">Back to health</button></section></div>`;
+      if (state.modal === 'call' && state.call) return `<div class="modal-scrim"><section class="modal" role="dialog" aria-modal="true" aria-label="Demo phone call">${callContents(true)}</section></div>`;
+      return '';
+    }
+
+    function render(options = {}) {
+      const key = `${state.role}/${state.role === 'senior' ? state.seniorScreen : state.familyTab}`;
+      const scrollTop = options.keepScroll && key === renderKey ? $('[data-scroll]', app)?.scrollTop || 0 : 0;
+      const active = document.activeElement;
+      const focusedData = active?.dataset ? { ...active.dataset } : {};
+      $('#device-screen').dataset.role = state.role;
+      app.innerHTML = (state.role === 'senior' ? renderSenior() : renderFamily()) + renderModal();
+      if (state.modal) {
+        const underlyingView = $('.senior-app, .family-app', app);
+        if (underlyingView) underlyingView.inert = true;
+      }
+      if (scrollTop) { const scroller = $('[data-scroll]', app); if (scroller) scroller.scrollTop = scrollTop; }
+      $('#senior-control').setAttribute('aria-pressed', String(state.role === 'senior'));
+      $('#family-control').setAttribute('aria-pressed', String(state.role === 'family'));
+      $('#device-owner').textContent = state.role === 'senior' ? "RAGHAVAN'S PHONE / CHENNAI" : "PRIYA'S PHONE / BANGALORE";
+      // Keep the spec's medicine escalation stage in step with the demo clock.
+      state.medicineEscalation.stage = { idle: 'none', first: 'reminded_9pm', second: 'reminded_930pm', escalated: 'escalated_10pm', done: 'none' }[state.demoPhase] || 'none';
+      const labels = { idle: 'Simulate 9 PM missed dose', first: 'Next: 9:30 PM reminder', second: 'Next: 10 PM escalation', escalated: 'Replay 9 PM scenario', done: 'Replay 9 PM scenario' };
+      $('#simulate-label').textContent = labels[state.demoPhase];
+      $('#simulate-control').classList.toggle('is-progress', ['first', 'second'].includes(state.demoPhase));
+      const vStage = state.vitalsEscalation.stage;
+      const vitalsLabels = { none: 'Simulate vitals spike', spike_detected: 'Simulate: no response (escalate)', awaiting_confirm: 'Simulate: no response (escalate)', re_prompted: 'Simulate: no response (escalate)', confirmed_ok: 'Replay vitals spike', escalated: 'Replay vitals spike', resolved: 'Replay vitals spike' };
+      $('#vitals-label').textContent = vitalsLabels[vStage] || 'Simulate vitals spike';
+      $('#vitals-control').classList.toggle('is-progress', ['spike_detected', 'awaiting_confirm', 're_prompted'].includes(vStage));
+      if (state.modal) {
+        requestAnimationFrame(() => { const dialog = $('[role="dialog"]', app); if (dialog) (dialog.querySelector('input, button, select') || dialog).focus({ preventScroll: true }); });
+      } else if (key !== renderKey && options.focus !== false) {
+        const heading = $('h1', app); if (heading) heading.focus({ preventScroll: true });
+      } else if (focusedData.action && active && app.contains(active) === false && !active.closest('.judge-controls')) {
+        const replacement = Array.from(app.querySelectorAll('[data-action]')).find(el => Object.entries(focusedData).every(([name, value]) => el.dataset[name] === value));
+        if (replacement) replacement.focus({ preventScroll: true });
+      }
+      renderKey = key;
+      updateCallClock();
+    }
+
+    function goSenior(screen, medicineId = '') {
+      stopSpeech();
+      if (screen !== 'voice') stopListening();
+      if (state.sos.countdown && screen !== 'sos') cancelSOS(false);
+      state.seniorScreen = screen;
+      if (screen === 'medicines') state.selectedMedicineId = medicineId || nextMedicine()?.id || 'night';
+      if (screen === 'medicines' && selectedMedicine().id === 'night' && !selectedMedicine().taken && state.demoPhase === 'idle') {
+        state.demoPhase = 'first';
+        scheduleReminder('second');
+      }
+      render();
+      if (screen === 'medicines' && !selectedMedicine().taken && !state.snoozed) {
+        vibrate();
+        const med = selectedMedicine();
+        speak(med.id === 'night' ? 'Appa, time for your 9 PM BP tablet.' : `Appa, time for ${med.name} ${med.strength}. ${med.instructions}.`, med.id === 'night' ? 'அப்பா, இரவு 9 மணி பிபி மாத்திரை நேரம்' : '');
+      }
+    }
+
+    function scheduleReminder(next) {
+      clearTimeout(reminderTimer);
+      reminderTimer = setTimeout(() => {
+        if (nightMedicine().taken) return;
+        if (next === 'second') showSecondReminder();
+        else if (next === 'repeat') repeatReminder();
+        else escalateDose();
+      }, 30 * 60 * 1000);
+    }
+    function startDemo() {
+      clearTimeout(reminderTimer);
+      clearInterval(vitalsTimer);
+      stopSpeech(); stopListening();
+      if (state.sos.countdown) cancelSOS(false);
+      if (state.call) finishCall(false);
+      nightMedicine().taken = false;
+      nightMedicine().takenAt = '';
+      nightMedicine().missed = false;
+      nightMedicine().resolvedAlert = false;
+      state.activities = state.activities.filter(item => item.type !== 'missed' && item.medicineId !== 'night');
+      state.role = 'senior'; state.seniorScreen = 'medicines'; state.modal = null;
+      state.selectedMedicineId = 'night'; state.time = '9:00 PM'; state.demoPhase = 'first';
+      state.snoozed = false; state.snoozeUntil = '9:30 PM'; state.doseAlert = false; state.alertChecked = false;
+      render(); vibrate();
+      speak('Appa, time for your 9 PM BP tablet.', 'அப்பா, இரவு 9 மணி பிபி மாத்திரை நேரம்');
+      announce('9 PM. First medicine reminder. Use the demo control to jump to the second reminder.');
+      scheduleReminder('second');
+    }
+    function showSecondReminder() {
+      if (nightMedicine().taken) return;
+      stopListening();
+      if (state.call) finishCall(false);
+      if (state.sos.countdown) cancelSOS(false);
+      state.time = '9:30 PM'; state.demoPhase = 'second'; state.snoozed = false;
+      state.selectedMedicineId = 'night'; state.role = 'senior'; state.seniorScreen = 'medicines'; state.modal = null;
+      render(); vibrate();
+      speak('Appa, a gentle second reminder for your 9 PM BP tablet.', 'அப்பா, இரவு மாத்திரையை எடுத்தீர்களா?');
+      announce('9:30 PM. Second reminder. No alert has been sent to Priya.');
+      scheduleReminder('escalate');
+    }
+    function repeatReminder() {
+      if (nightMedicine().taken) return;
+      stopListening();
+      state.time = state.snoozeUntil;
+      state.snoozed = false; state.selectedMedicineId = 'night';
+      state.role = 'senior'; state.seniorScreen = 'medicines'; state.modal = null;
+      render(); vibrate();
+      speak('Appa, your night tablet is still unconfirmed. If you are unsure, call Priya before taking another.');
+    }
+    function escalateDose() {
+      clearTimeout(reminderTimer);
+      stopSpeech(); stopListening();
+      if (nightMedicine().taken) { toast('The night tablet is already confirmed. No alert is needed.'); return; }
+      state.time = '10:00 PM'; state.demoPhase = 'escalated'; state.snoozed = false;
+      state.medicineTouched = true;
+      nightMedicine().missed = true;
+      const allowed = state.privacy.medicine !== 'off';
+      state.doseAlert = allowed;
+      if (allowed && !state.activities.some(item => item.type === 'missed')) addActivity('missed', 'Night tablet unconfirmed', 'Two reminders. A WhatsApp check-in alert was sent.');
+      state.role = 'family'; state.familyTab = 'today'; state.modal = null;
+      render();
+      toast(allowed ? '10:00 PM. Two reminders, no confirmation. Priya has been alerted.' : 'Appa turned medicine sharing off. No WhatsApp alert was sent.', 5200);
+      announce(allowed ? '10 PM. A missed-dose WhatsApp alert is now visible on Priya\'s phone.' : 'No alert sent. Appa\'s privacy choice is respected.');
+    }
+
+    function confirmMedicine() {
+      const med = selectedMedicine();
+      if (med.taken) {
+        // Duplicate-dose protection: clear, calm, never alarming.
+        toast(`You already took this at ${med.takenAt}, Appa. No need to take it again.`, 4600);
+        announce(`Already taken at ${med.takenAt}. No second dose needed.`);
+        return;
+      }
+      const wasEscalated = med.id === 'night' && hasDoseAlert();
+      med.taken = true; med.missed = false; med.takenAt = state.time;
+      med.resolvedAlert = wasEscalated;
+      state.medicineTouched = true; state.snoozed = false;
+      if (med.id === 'night') {
+        clearTimeout(reminderTimer);
+        state.demoPhase = 'done'; state.doseAlert = false;
+      }
+      addActivity('medicine', `${med.name} ${med.strength} confirmed`, 'Appa tapped "Yes, I took it"', { medicineId: med.id });
+      if (wasEscalated) addActivity('missed', 'Night tablet confirmed. Alert resolved.', 'Appa confirmed it himself. No further check-in is needed.', { medicineId: med.id });
+      render();
+      speak(wasEscalated ? 'Well done, Appa. Priya knows the alert is resolved. You can both rest easy.' : state.privacy.medicine === 'always' ? 'Well done, Appa. Your confirmation is shared with Priya.' : 'Well done, Appa! Priya does not need to be disturbed.');
+      announce('Medicine confirmed. No duplicate dose is needed.');
+    }
+    function snoozeMedicine() {
+      if (selectedMedicine().id !== 'night') {
+        const med = selectedMedicine();
+        const [h, m] = med.time.split(':').map(Number);
+        const total = (h * 60 + m + 30) % 1440;
+        med.time = `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+        render(); toast(`Okay, Appa. Your reminder is now at ${timeLabel(med.time)}.`); return;
+      }
+      const alreadyEscalated = state.demoPhase === 'escalated';
+      const finalReminder = state.demoPhase === 'second';
+      state.snoozed = true;
+      if (!alreadyEscalated) state.demoPhase = finalReminder ? 'second' : 'first';
+      state.snoozeUntil = thirtyMinutesAfter(state.time);
+      render(); speak(`Okay, Appa. I will check again at ${state.snoozeUntil}.`);
+      scheduleReminder(alreadyEscalated ? 'repeat' : finalReminder ? 'escalate' : 'second');
+    }
+
+    /* ── The shared confirm-then-escalate engine ──────────────────────────
+       Both domains run the same state machine, so the prototype can demo
+       "missed medicine" and "band vitals" side by side:
+         none → prompted → (confirmed_ok | re-prompted) → escalated → resolved
+       The senior always answers first; family is only alerted after the
+       deadline passes with no response (vitals) or the window closes
+       (medicines), or the pattern stays abnormal after confirming.        */
+    const escalationFlows = {
+      medicine: {
+        promptScreen: 'medicines',
+        pending: ['reminded_9pm', 'reminded_930pm'],
+        stage: () => state.medicineEscalation.stage,
+        confirm: () => confirmMedicine(),
+        escalate: () => escalateDose()
+      },
+      vitals: {
+        promptScreen: 'vitals',
+        pending: ['spike_detected', 'awaiting_confirm', 're_prompted'],
+        stage: () => state.vitalsEscalation.stage,
+        confirm: () => confirmVitalsOk(),
+        escalate: () => escalateVitals()
+      }
+    };
+    const flowIsPending = domain => escalationFlows[domain].pending.includes(escalationFlows[domain].stage());
+
+    function startVitalsWindow(seconds, recheck = false) {
+      clearInterval(vitalsTimer);
+      state.vitals.confirmPending = true;
+      state.vitals.confirmDeadlineSec = seconds;
+      state.vitalsEscalation.window = seconds;
+      state.vitalsEscalation.recheck = recheck;
+      state.vitalsEscalation.stage = recheck ? 're_prompted' : 'awaiting_confirm';
+      vitalsTimer = setInterval(() => {
+        state.vitals.confirmDeadlineSec--;
+        const left = Math.max(0, state.vitals.confirmDeadlineSec);
+        const number = $('#vitals-number');
+        const secondsEl = $('#vitals-seconds');
+        const ring = $('#vitals-ring');
+        if (number) number.textContent = left;
+        if (secondsEl) secondsEl.textContent = left;
+        if (ring) ring.style.strokeDashoffset = 415 * (1 - left / state.vitalsEscalation.window);
+        if (left > 0) return;
+        clearInterval(vitalsTimer);
+        if (!state.vitalsEscalation.recheck) {
+          // One gentle re-check before escalating, mirroring the 9:30 PM medicine re-prompt.
+          vibrate();
+          speak('Appa, a second quick check. Are you alright?', 'அப்பா, மீண்டும் ஒரு சிறிய சோதனை.');
+          startVitalsWindow(VITALS_RECHECK_SECONDS, true);
+          render();
+        } else {
+          escalateVitals();
+        }
+      }, 1000);
+    }
+
+    function startVitalsSpike() {
+      clearTimeout(reminderTimer);
+      clearInterval(vitalsTimer);
+      stopSpeech(); stopListening();
+      if (state.sos.countdown) cancelSOS(false);
+      if (state.call) finishCall(false);
+      state.activities = state.activities.filter(item => item.type !== 'vitals');
+      state.vitals.heartRate = 118;
+      state.vitals.spo2 = 94;
+      state.vitals.lastPattern = 'spike_detected';
+      state.vitalsEscalation = { stage: 'spike_detected', window: VITALS_CONFIRM_SECONDS, recheck: false, spikeAt: state.time };
+      state.vitalsLogs.unshift({ hr: 118, spo2: 94, time: state.time, note: 'Unusual pattern detected' });
+      state.role = 'senior'; state.seniorScreen = 'vitals'; state.modal = null;
+      render(); vibrate([400, 160, 400, 160, 400]);
+      speak('Appa, are you alright?', 'அப்பா, நீங்கள் நலமா?');
+      announce('The Saathi Band detected an unusual change. Appa is asked to confirm he is alright.');
+      startVitalsWindow(VITALS_CONFIRM_SECONDS);
+    }
+
+    function confirmVitalsOk() {
+      clearInterval(vitalsTimer);
+      state.vitals.confirmPending = false;
+      state.vitals.lastPattern = 'normal';
+      state.vitals.heartRate = 82;
+      state.vitals.spo2 = 97;
+      state.vitals.lastConfirmedOk = state.time;
+      state.vitalsEscalation.stage = 'confirmed_ok';
+      state.vitalsEscalation.window = 0;
+      state.vitalsLogs.unshift({ hr: 82, spo2: 97, time: state.time, note: 'Appa confirmed he is alright' });
+      if (state.privacy.health) addActivity('vitals', "Appa's vitals briefly changed and he confirmed he's fine", 'A quiet update, not an alert.');
+      render();
+      speak('Noted, Appa. Glad you are alright.', 'நல்லது அப்பா. நீங்கள் நலமாக இருப்பதை அறிந்து மகிழ்ச்சி.');
+      announce('Appa confirmed he is alright. Priya has not been alerted.');
+    }
+
+    function escalateVitals() {
+      clearInterval(vitalsTimer);
+      stopSpeech(); stopListening();
+      if (state.vitalsEscalation.stage === 'escalated') return;
+      state.vitals.confirmPending = false;
+      state.vitals.lastPattern = 'spike_detected';
+      if (state.vitals.heartRate < 110) { state.vitals.heartRate = 116; state.vitals.spo2 = 94; }
+      state.vitalsEscalation.stage = 'escalated';
+      addActivity('vitals', 'Band alert sent to Priya', `Unusual change at ${state.time} with no response.`);
+      state.role = 'family'; state.familyTab = 'today'; state.modal = null;
+      render();
+      toast("The Saathi Band flagged an unusual change and Appa did not respond. Priya has been alerted.", 5200);
+      announce("Vitals escalation: Priya's Today tab now shows an alert card.");
+    }
+
+    function resolveVitals() {
+      clearInterval(vitalsTimer);
+      state.vitals.confirmPending = false;
+      state.vitalsEscalation.stage = 'none';
+      state.vitals.lastPattern = 'normal';
+      addActivity('vitals', 'Band alert resolved', 'Priya confirmed Appa is fine.');
+      if (state.role === 'senior') state.seniorScreen = 'home';
+      render(); toast('Alert resolved. Priya knows Appa is fine.');
+    }
+
+    function setPrivacy(key, value) {
+      const normalized = key === 'health' ? value === 'true' : value;
+      if (state.privacy[key] === normalized) return;
+      state.privacy[key] = normalized;
+      state.medicineTouched = true;
+      if (key === 'medicine' && value === 'off') state.doseAlert = false;
+      if (key === 'health' && !normalized) $('#print-root').replaceChildren();
+      const notices = {
+        medicine: `Appa changed medicine updates to ${value === 'missed' ? 'only if missed' : value === 'always' ? 'always shared' : 'off'}. His choice is respected.`,
+        health: `Appa turned BP, sugar & vitals sharing ${normalized ? 'on' : 'off'}. ${normalized ? 'His readings and band vitals are visible in your Health tab.' : 'Routine readings, trends and band vitals are now hidden.'}`,
+        location: `Appa chose to share location ${value === 'sos' ? 'only during an SOS' : 'all the time'}.`
+      };
+      state.privacyNotice = notices[key];
+      addActivity('privacy', 'Appa adjusted his sharing choices', 'His independence dial is always in his hands.');
+      render({ keepScroll: true });
+      announce('Sharing choice saved. Priya\'s app has updated.');
+      toast('Your choice is saved, Appa.');
+    }
+
+    function logReading(type, value, source = 'Voice', fromVoice = false) {
+      let reply = 'Noted, Appa. Slightly high. Drink water and rest today.';
+      let tamilReply = 'குறித்துக்கொண்டேன் அப்பா. தண்ணீர் குடித்து ஓய்வெடுங்கள்.';
+      if (type === 'bp') {
+        const [sys, dia] = String(value).split(',').map(Number);
+        if (!Number.isFinite(sys) || !Number.isFinite(dia) || sys < 60 || sys > 260 || dia < 30 || dia > 160 || dia >= sys) {
+          toast('That reading does not look right. Please try again.'); return;
+        }
+        state.health.bp = { sys, dia, time: state.time };
+        state.healthLogs.unshift({ type: 'bp', sys, dia, time: state.time, source });
+        addActivity('health', `BP logged: ${sys} / ${dia}`, `${source} / ${state.privacy.health ? 'Shared with you' : 'Kept private'}`);
+        if (sys >= 180 || dia >= 120) { reply = 'This is high. Please call Dr. Ramesh now.'; tamilReply = 'அப்பா, ரத்த அழுத்தம் மிகவும் அதிகமாக உள்ளது. உடனே டாக்டர் ரமேஷை அழைக்கவும்.'; }
+        else if (sys < 130 && dia < 85) { reply = 'Noted Appa, all normal.'; tamilReply = 'அப்பா, எல்லாம் சரியாக உள்ளது.'; }
+      } else {
+        const number = Number(value);
+        if (!Number.isFinite(number) || number < 20 || number > 600) { toast('Please check that sugar reading and try again.'); return; }
+        state.health.sugar = { value: number, time: state.time, context: 'Voice reading today' };
+        state.healthLogs.unshift({ type: 'sugar', value: number, time: state.time, source });
+        addActivity('health', `Blood sugar logged: ${number} mg/dL`, `${source} / Logged on Appa's phone`);
+        if (number > 250 || number < 70) { reply = 'This is high. Please call Dr. Ramesh now.'; tamilReply = 'அப்பா, சர்க்கரை அளவு மிகவும் அதிகம். உடனே டாக்டர் ரமேஷை அழைக்கவும்.'; }
+        else if (number <= 140) { reply = 'Noted Appa, all normal.'; tamilReply = 'அப்பா, எல்லாம் சரியாக உள்ளது.'; }
+        else { reply = 'Noted, Appa. Your sugar reading is saved. Dr. Ramesh can help you understand it.'; tamilReply = 'அப்பா, உங்கள் சர்க்கரை அளவு பதிவு செய்யப்பட்டது.'; }
+      }
+      state.healthEntry = false;
+      if (fromVoice) { state.voiceResponse = reply; state.voiceTamil = tamilReply; }
+      else { state.healthReply = reply; state.healthReplyTamil = tamilReply; }
+      render(); speak(reply, tamilReply);
+      announce(state.privacy.health ? 'Reading saved and shared with Priya.' : 'Reading saved privately. Priya cannot see it.');
+    }
+
+    function callDuration() {
+      if (!state.call) return '00:00';
+      const seconds = Math.floor((Date.now() - state.call.startedAt) / 1000);
+      return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+    function callDurationLong() {
+      if (!state.call) return '0s';
+      const seconds = Math.floor((Date.now() - state.call.startedAt) / 1000);
+      return `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+    }
+    function updateCallClock() {
+      if (!state.call) return;
+      app.querySelectorAll('.call-timer').forEach(el => { el.textContent = callDuration(); });
+      app.querySelectorAll('[data-call-status]').forEach(el => { el.textContent = Date.now() - state.call.startedAt > 1800 ? 'Connected / demo call' : 'Connecting a demo call'; });
+    }
+    function startCall(name, owner = state.role) {
+      if (state.call) finishCall(false);
+      stopSpeech(); stopListening();
+      state.call = { name, owner, startedAt: Date.now(), speaker: true };
+      if (owner === 'senior') state.seniorScreen = 'call';
+      else { modalReturnAction = 'family-call'; state.modal = 'call'; }
+      callTimer = setInterval(updateCallClock, 1000);
+      render(); announce(`Calling ${name}. This is a simulated call.`);
+    }
+    function finishCall(shouldRender = true) {
+      if (!state.call) return;
+      const call = state.call;
+      const duration = callDurationLong();
+      clearInterval(callTimer);
+      state.call = null;
+      const title = call.owner === 'senior'
+        ? (call.name === 'Priya' ? 'Appa called you' : `Appa called ${call.name}`)
+        : `Priya called ${call.name === 'Raghavan' ? 'Appa' : call.name}`;
+      addActivity('call', title, duration);
+      if (state.modal === 'call') state.modal = null;
+      if (state.seniorScreen === 'call') state.seniorScreen = state.sos.active ? 'sos' : 'contacts';
+      if (shouldRender) { render(); toast('Call ended.'); }
+    }
+
+    function startSOS(immediate = false) {
+      stopSpeech(); stopListening();
+      clearInterval(vitalsTimer);
+      if (['spike_detected', 'awaiting_confirm', 're_prompted'].includes(state.vitalsEscalation.stage)) {
+        state.vitals.confirmPending = false;
+        state.vitalsEscalation.stage = 'resolved';
+      }
+      state.seniorScreen = 'sos';
+      if (state.sos.active || state.sos.countdown) { render(); return; }
+      // "I need help" skips the cancel window: Appa has already indicated distress.
+      if (immediate) { activateSOS(); return; }
+      state.sos.countdown = 3;
+      render(); vibrate([350, 150, 350]);
+      announce('Help will be alerted in three seconds. Tap Cancel if you are okay.');
+      countdownTimer = setInterval(() => {
+        state.sos.countdown--;
+        if (state.sos.countdown <= 0) { activateSOS(); return; }
+        const number = $('#countdown-number');
+        const label = $('#sos-countdown-label');
+        const ring = $('#countdown-ring');
+        if (number) number.textContent = state.sos.countdown;
+        if (label) label.textContent = `Alerting Priya & Neighbour Suresh in ${state.sos.countdown}...`;
+        if (ring) ring.style.strokeDashoffset = 415 * (1 - state.sos.countdown / 3);
+      }, 1000);
+    }
+    function cancelSOS(shouldRender = true) {
+      clearInterval(countdownTimer);
+      state.sos.countdown = 0;
+      if (shouldRender) { state.seniorScreen = 'home'; render(); toast('Cancelled. No help alert was sent.'); announce('SOS cancelled.'); }
+    }
+    function activateSOS() {
+      clearInterval(countdownTimer);
+      state.sos.countdown = 0;
+      if (state.sos.active) return;
+      state.sos.active = true; state.sos.startedAt = state.time;
+      addActivity('sos', 'Appa asked for help', 'Priya and Suresh alerted. Location and recent BP shared for this SOS.');
+      render(); vibrate([500, 200, 500]);
+      if (state.role === 'senior') speak('Priya and Suresh have been alerted, Appa. Please sit somewhere safe.');
+      announce('SOS active. Priya and neighbour Suresh have been alerted in the prototype.');
+    }
+    function resolveSOS() {
+      state.sos.active = false; state.modal = null;
+      addActivity('sos', 'Appa is safe. SOS resolved.', state.privacy.location === 'sos' ? 'Emergency location sharing has ended. His usual privacy choices are restored.' : 'His usual privacy choices remain in place.');
+      if (state.seniorScreen === 'sos' || state.role === 'senior') state.seniorScreen = 'home';
+      render(); toast('SOS resolved. Priya and Suresh know Appa is safe.');
+    }
+
+    function runVoiceCommand(command) {
+      stopListening();
+      if (command === 'call') { state.voiceHeard = 'Priya-ku call pannu'; startCall('Priya', 'senior'); speak('Calling Priya, Appa. Speaker is on.'); return; }
+      if (command === 'bp') { state.voiceHeard = 'BP 140, 90'; logReading('bp', '140,90', 'Voice', true); return; }
+      if (command === 'refill') {
+        state.voiceHeard = 'Order my BP medicines';
+        if (!state.refill) {
+          state.refill = { status: 'pending', requestedAt: state.time };
+          addActivity('refill', 'Appa requested a BP medicine refill', 'Adyar Pharmacy / ₹128 payment approval needed');
+        }
+        state.voiceResponse = state.refill.status === 'approved' ? 'Priya has approved your BP medicine refill. Adyar Pharmacy will prepare it.' : state.refill.status === 'declined' ? 'Priya will call you about your BP medicine refill, Appa. Nothing has been paid yet.' : 'Your BP medicine refill is requested. Priya can approve the ₹128 payment. You do not need to pay here.';
+        state.voiceTamil = 'உங்கள் மருந்து கோரிக்கை அனுப்பப்பட்டது. பிரியா பணம் செலுத்த ஒப்புதல் அளிப்பார்.';
+      }
+      if (command === 'status') {
+        state.voiceHeard = 'Did I take my night pill?';
+        state.voiceResponse = nightMedicine().taken ? `Yes, Appa. You took your night tablet at ${nightMedicine().takenAt}. Please do not take another.` : 'Your night tablet is waiting for confirmation, Appa. If you are unsure, check the pill pack or call Priya before taking another.';
+        state.voiceTamil = nightMedicine().taken ? 'அப்பா, இரவு மாத்திரையை எடுத்துவிட்டீர்கள். மீண்டும் எடுக்க வேண்டாம்.' : 'அப்பா, இரவு மாத்திரை எடுத்ததாக பதிவு இல்லை. உறுதியாகத் தெரியவில்லை என்றால், மீண்டும் எடுக்கும் முன் பிரியாவை அழைக்கவும்.';
+      }
+      render(); speak(state.voiceResponse, state.voiceTamil);
+    }
+
+    function stopListening() {
+      const current = recognition;
+      recognition = null;
+      state.listening = false;
+      if (current) {
+        current.onresult = null; current.onerror = null; current.onend = null; current.onstart = null;
+        try { current.abort(); } catch (_) { }
+      }
+    }
+    function startMicrophone() {
+      if (state.listening && recognition) { stopListening(); render({ keepScroll: true }); return; }
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition) { state.voiceResponse = 'A microphone is not available in this browser. Tap a command below. I can still help.'; state.voiceTamil = ''; render(); return; }
+      try {
+        recognition = new Recognition();
+        recognition.lang = state.accessibility.bilingual ? 'ta-IN' : 'en-IN';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        recognition.onstart = () => { state.listening = true; render(); };
+        recognition.onresult = event => {
+          const text = event.results[0][0].transcript;
+          stopListening(); state.voiceHeard = text;
+          const lower = text.toLowerCase();
+          if (/call|pannu|பிரியா|அழை/.test(lower)) runVoiceCommand('call');
+          else if (/order|refill|வாங்க/.test(lower)) runVoiceCommand('refill');
+          else if (/did i|night pill|எடுத்த/.test(lower)) runVoiceCommand('status');
+          else if (/sugar|சர்க்கரை/.test(lower)) { const n = lower.match(/\d{2,3}/); if (n) logReading('sugar', n[0], 'Voice', true); else unrecognizedVoice(); }
+          else { const numbers = lower.match(/\d{2,3}/g); if (numbers && numbers.length >= 2) logReading('bp', `${numbers[0]},${numbers[1]}`, 'Voice', true); else unrecognizedVoice(); }
+        };
+        recognition.onerror = () => { state.listening = false; if (state.seniorScreen === 'voice') { state.voiceResponse = 'I could not hear that clearly. No problem, Appa. Tap a command below.'; state.voiceTamil = ''; render(); } };
+        recognition.onend = () => { state.listening = false; if (state.role === 'senior' && state.seniorScreen === 'voice') render({ keepScroll: true }); };
+        state.listening = true;
+        render();
+        recognition.start();
+      } catch (_) { stopListening(); unrecognizedVoice(); }
+    }
+    function unrecognizedVoice() {
+      state.voiceResponse = 'Let us try once more, Appa. You can also tap one of the four commands below.';
+      state.voiceTamil = ''; render(); speak(state.voiceResponse);
+    }
+
+    function openModal(name, returnAction) {
+      modalReturnAction = returnAction || document.activeElement?.dataset?.action || '';
+      state.modal = name; render({ keepScroll: true });
+    }
+    function closeModal() {
+      if (state.modal === 'call') { finishCall(); return; }
+      state.modal = null; render({ keepScroll: true });
+      const target = Array.from(app.querySelectorAll('[data-action]')).find(el => el.dataset.action === modalReturnAction);
+      if (target) target.focus({ preventScroll: true });
+    }
+
+    document.addEventListener('click', event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button || button.disabled) return;
+      const { action: name, value, key, id } = button.dataset;
+      switch (name) {
+        case 'switch-role':
+          stopSpeech(); stopListening(); state.role = value;
+          state.modal = value === 'family' && state.call?.owner === 'family' ? 'call' : null;
+          $('#toast').hidden = true;
+          render({ focus: false }); announce(value === 'senior' ? 'Raghavan\'s senior phone.' : 'Priya\'s family app.'); break;
+        case 'advance-demo':
+          if (state.demoPhase === 'first') showSecondReminder();
+          else if (state.demoPhase === 'second') escalationFlows.medicine.escalate();
+          else startDemo(); break;
+        case 'advance-vitals':
+          if (flowIsPending('vitals')) escalationFlows.vitals.escalate();
+          else startVitalsSpike(); break;
+        case 'vitals-ok': escalationFlows.vitals.confirm(); break;
+        case 'vitals-no-response':
+        case 'vitals-still-abnormal': escalationFlows.vitals.escalate(); break;
+        case 'vitals-help': startSOS(true); break;
+        case 'vitals-resolve': resolveVitals(); break;
+        case 'resolve-vitals': resolveVitals(); break;
+        case 'decline-refill':
+          if (state.refill?.status !== 'pending') break;
+          state.refill.status = 'declined';
+          addActivity('refill', 'Priya kept the refill on hold', 'She will call Appa about it.');
+          state.voiceResponse = 'Priya will call you about your BP medicine refill, Appa. Nothing has been paid yet.';
+          state.voiceTamil = 'பிரியா உங்கள் மருந்து குறித்து உங்களை அழைப்பார். இன்னும் பணம் செலுத்தப்படவில்லை.';
+          render({ keepScroll: true }); toast('Kept on hold. Appa\'s phone has been told gently.'); break;
+        case 'senior-home':
+          if (state.call?.owner === 'senior') finishCall(false);
+          goSenior('home'); break;
+        case 'senior-nav': goSenior(value); break;
+        case 'family-tab': state.familyTab = value; state.modal = null; render(); break;
+        case 'toggle-language':
+          stopSpeech();
+          state.accessibility.bilingual = !state.accessibility.bilingual;
+          render({ keepScroll: true }); toast(state.accessibility.bilingual ? 'Tamil + English captions are ON.' : 'English-only captions are ON.'); break;
+        case 'select-medicine': state.selectedMedicineId = id; state.snoozed = false; render(); $('[data-scroll]', app)?.scrollTo({ top: 0 }); break;
+        case 'show-night-medicine': goSenior('medicines', 'night'); break;
+        case 'confirm-medicine': escalationFlows.medicine.confirm(); break;
+        case 'snooze-medicine': snoozeMedicine(); break;
+        case 'second-reminder': showSecondReminder(); break;
+        case 'repeat-reminder': repeatReminder(); break;
+        case 'escalate': escalationFlows.medicine.escalate(); break;
+        case 'replay-reminder': {
+          const med = selectedMedicine();
+          speak(med.id === 'night' ? 'Appa, time for your 9 PM BP tablet. One white tablet, after dinner.' : `Appa, time for ${med.name} ${med.strength}. ${med.instructions}.`, med.id === 'night' ? 'அப்பா, இரவு 9 மணி பிபி மாத்திரை நேரம்' : ''); break;
+        }
+        case 'call-contact': startCall(button.dataset.name, 'senior'); break;
+        case 'family-call': startCall(button.dataset.name, 'family'); break;
+        case 'end-call': finishCall(); break;
+        case 'toggle-speaker': if (state.call) { state.call.speaker = !state.call.speaker; render({ keepScroll: true }); } break;
+        case 'open-health-entry': state.healthEntry = true; state.healthReply = ''; render(); break;
+        case 'quick-reading': logReading(button.dataset.type, value); break;
+        case 'replay-health': speak(state.healthReply, state.healthReplyTamil); break;
+        case 'set-privacy': setPrivacy(key, value); break;
+        case 'start-sos': startSOS(); break;
+        case 'cancel-sos': cancelSOS(); break;
+        case 'send-sos': activateSOS(); break;
+        case 'confirm-safe': openModal('safe', 'confirm-safe'); break;
+        case 'resolve-sos': resolveSOS(); break;
+        case 'voice-command': runVoiceCommand(button.dataset.command); break;
+        case 'microphone': startMicrophone(); break;
+        case 'replay-voice': speak(state.voiceResponse, state.voiceTamil); break;
+        case 'all-activity': state.showAllActivity = !state.showAllActivity; render({ keepScroll: true }); break;
+        case 'checked-in':
+          if (!state.alertChecked) { state.alertChecked = true; addActivity('missed', 'Priya checked in with Appa', 'The tablet stays unconfirmed until Appa confirms it himself.'); }
+          render({ keepScroll: true }); toast('Check-in noted. Only Appa can confirm his tablet.'); break;
+        case 'approve-refill':
+          if (state.refill?.status !== 'pending') break;
+          state.refill.status = 'approved';
+          addActivity('refill', 'Priya approved the medicine refill', '₹128 / Adyar Pharmacy / Demo payment');
+          state.voiceResponse = 'Priya has approved your BP medicine refill. Adyar Pharmacy will prepare it.';
+          state.voiceTamil = 'பிரியா உங்கள் மருந்துக்கு பணம் செலுத்த ஒப்புதல் அளித்துவிட்டார்.';
+          render({ keepScroll: true }); toast('Demo payment approved. Appa\'s phone is updated.'); break;
+        case 'add-medicine': openModal('add', 'add-medicine'); break;
+        case 'export-pdf': if (state.privacy.health) openModal('pdf', 'export-pdf'); break;
+        case 'print-summary':
+          if (state.privacy.health) {
+            $('#print-root').innerHTML = doctorSheet();
+            try { window.print(); }
+            catch (_) { toast('Printing is blocked in this preview. Open index.html in a browser to save the PDF.'); }
+          } break;
+        case 'toggle-vibration':
+          state.accessibility.vibration = !state.accessibility.vibration;
+          render({ keepScroll: true }); toast(`Appa's vibration is ${state.accessibility.vibration ? 'set to high' : 'off'}.`); break;
+        case 'close-modal': closeModal(); break;
+      }
+    });
+
+    document.addEventListener('submit', event => {
+      if (event.target.id !== 'medicine-form') return;
+      event.preventDefault();
+      const form = event.target;
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const strength = String(data.get('strength') || '').trim();
+      const time = String(data.get('time') || '');
+      const error = $('#form-error');
+      if (!name || !strength || !/^\d{2}:\d{2}$/.test(time)) { error.hidden = false; error.textContent = 'Please enter the name, strength and reminder time.'; return; }
+      if (state.medicines.some(m => m.name.toLowerCase() === name.toLowerCase() && m.strength.toLowerCase() === strength.toLowerCase() && m.time === time)) { error.hidden = false; error.textContent = 'This medicine is already scheduled for that time. No duplicate was added.'; return; }
+      state.medicines.push({ id: `med-${Date.now()}`, name, strength, time, instructions: String(data.get('instructions')), pill: '1 tablet', taken: false, takenAt: '' });
+      addActivity('setup', `${name} added to the schedule`, `Set up by Priya / ${timeLabel(time)}`);
+      state.modal = null; render({ keepScroll: true }); toast(`${name} is now on Appa's phone.`);
+      announce('Medicine added. The senior medicine list has updated.');
+    });
+
+    document.addEventListener('change', event => {
+      const setting = event.target.dataset.setting;
+      if (!setting) return;
+      if (setting === 'speed') state.accessibility.speed = Number(event.target.value);
+      if (setting === 'language') state.accessibility.bilingual = event.target.value === 'bilingual';
+      render({ keepScroll: true }); toast('Saved on Appa\'s phone. No settings for him to manage.');
+    });
+
+    document.addEventListener('keydown', event => {
+      const dialog = $('[role="dialog"]', app);
+      if (!dialog) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeModal(); }
+      if (event.key !== 'Tab') return;
+      const nodes = Array.from(dialog.querySelectorAll('button:not(:disabled), input, select, [tabindex="0"]')).filter(el => !el.hidden);
+      if (!nodes.length) return;
+      const first = nodes[0], last = nodes[nodes.length - 1];
+      if (!dialog.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+      else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+
+    function fitDevice() {
+      const mobile = window.innerWidth <= 600;
+      const widthScale = Math.min(1, (window.innerWidth - 28) / 390);
+      const deviceTop = $('#device-wrap').getBoundingClientRect().top + window.scrollY;
+      const heightScale = mobile ? 1 : Math.max(.68, Math.min(1, (window.innerHeight - deviceTop - 39) / 800));
+      document.documentElement.style.setProperty('--device-scale', Math.min(widthScale, heightScale).toFixed(4));
+    }
+    window.addEventListener('resize', fitDevice);
+    if (document.fonts) document.fonts.ready.then(fitDevice);
+    window.addEventListener('afterprint', () => { $('#print-root').innerHTML = ''; });
+    window.addEventListener('pagehide', () => {
+      clearInterval(countdownTimer); clearInterval(callTimer); clearInterval(vitalsTimer); clearTimeout(reminderTimer); stopSpeech();
+      stopListening();
+    });
+    fitDevice();
+    render({ focus: false });
+  </script>
+</body>
+</html>
